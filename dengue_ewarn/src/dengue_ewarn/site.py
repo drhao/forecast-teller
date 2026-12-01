@@ -22,6 +22,8 @@ P = {"300": "#B4C9B1", "500": "#739A6D", "600": "#5D7F58", "800": "#374C34"}
 N = {"200": "#E4E7E4", "400": "#A2ABA0", "600": "#5D675B", "700": "#444C43", "900": "#181B18"}
 LINE = {"primary": "#5D7F58", "blue": "#587A9D", "alert": "#BE373C"}
 BT = OUTPUT_DIR / "backtest"; FIGS = OUTPUT_DIR / "figures"
+# 每日預警實際用的集成（calibrate.py --model ensp_tfm_kde_mix_fix 的輸出前綴）；兩級門檻表優先用它
+DEPLOYED_TIERS = {"dengue_all": "dengue_kde_all_ensp_tfm_kde_mix_fix"}
 HS = [1, 3, 5, 7, 10, 14]
 
 
@@ -174,6 +176,12 @@ def build(tag: str = "dengue", panel: str | None = None, n_sites: int = 20, site
     sweep_raw_fine = records(sweep_fine[sweep_fine.version == "raw"]) if sweep_fine is not None else []
     tiers = records(pd.read_csv(BT / f"{tag}_two_tier.csv")) if (BT / f"{tag}_two_tier.csv").exists() else []
     cost_loss = records(pd.read_csv(BT / f"{tag}_cost_loss.csv")) if (BT / f"{tag}_cost_loss.csv").exists() else []
+    tiers_tfm, tiers_strata, tiers_model = tiers, [], "tfm"
+    dep = DEPLOYED_TIERS.get(tag)
+    if dep and (BT / f"{dep}_two_tier.csv").exists():                      # 集成版（每日預警的標示依此）
+        tiers, tiers_model = records(pd.read_csv(BT / f"{dep}_two_tier.csv")), "ensp_" + dep.split("_ensp_", 1)[1]
+        cost_loss = records(pd.read_csv(BT / f"{dep}_cost_loss.csv")) if (BT / f"{dep}_cost_loss.csv").exists() else cost_loss
+        tiers_strata = records(pd.read_csv(BT / f"{dep}_two_tier_strata.csv")) if (BT / f"{dep}_two_tier_strata.csv").exists() else []
     # recommended pair: alert tier = highest sensitivity with <= 0.5 false work orders/week for n_sites; watch tier = 0.3
     rec = None
     if tiers:
@@ -189,6 +197,7 @@ def build(tag: str = "dengue", panel: str | None = None, n_sites: int = 20, site
             "calibration": calib, "lead_table": lead_tab, "lead_stats": lead_stats, "detectors": records(det), "matched": records(matched),
             "workload": work, "n_sites_example": n_sites, "illustration": {"figure": fig_name, **illus}, "cases": cases,
             "calibration": {"metrics": cal_metrics, "bins": cal_bins_json}, "sweep_raw_fine": sweep_raw_fine, "tiers": tiers, "cost_loss": cost_loss, "recommended": rec,
+            "tiers_model": tiers_model, "tiers_tfm": tiers_tfm, "tiers_strata": tiers_strata,
             "n_events": int(leads_long[leads_long.method == "CUSUM"].shape[0]),
             "n_events_epidemic": int(pd.to_datetime(leads_long[leads_long.method == "CUSUM"].crossing).dt.year.isin(big).sum()),
             "epidemic_years": ep_yrs, "quiet_years": quiet_yrs, "panel_start": str(counts.index[0].date()), "panel_end": str(counts.index[-1].date()), "delay": delay,
@@ -289,7 +298,16 @@ def render_html(D: dict) -> dict[str, str]:
     cal_rows = "".join(f"<tr class='{'best' if m['version']=='raw' else ''}'><td>{ {'raw': '原始機率', 'isotonic (LOYO)': '等張回歸（留一年）', 'Platt (LOYO)': 'Platt（留一年）'}.get(m['version'], m['version']) }</td><td class='num'>{m['brier']:.4f}</td><td class='num'>{m['logloss']:.3f}</td><td class='num'>{m['ece']:.3f}</td><td class='num'>{m['auc']:.3f}</td></tr>" for m in D['calibration']['metrics'])
     ns = D['n_sites_example']; rec = D.get('recommended')
     tier_rows = "".join(f"<tr class='{'best' if rec and t['watch_p']==rec['watch_p'] and t['alert_p']==rec['alert_p'] else ''}'><td class='num'>{t['watch_p']}</td><td class='num'>{t['alert_p']}</td><td class='num'>{fmt(t[f'watch_flags_week_{ns}'],1)}</td><td class='num'>{fmt(t[f'alert_orders_week_{ns}'],1)}</td><td class='num'>{fmt(t[f'false_orders_week_{ns}'],1)}</td><td class='num'>{fmt(t['watch_sensitivity'])}</td><td class='num'>{fmt(t['alert_sensitivity'])}</td><td class='num'>{fmt(t['alert_ppv'])}</td><td class='num'>{fmt(t['events_detected_alert'])}</td><td class='num'>{fmt(t['lead_median_alert'],1)}</td><td class='num'>{fmt(t['watch_earlier_than_alert'])}</td><td class='num'>{fmt(t['days_watch_to_alert_median_if_earlier'],1)}</td></tr>" for t in D['tiers'])
-    rec_text = (f"<b>建議起點：注意 {rec['watch_p']} / 警示 {rec['alert_p']}。</b>{ns} 站的轄區每週約 {fmt(rec[f'watch_flags_week_{ns}'],1)} 個注意標示、{fmt(rec[f'alert_orders_week_{ns}'],1)} 張查證單（其中約 {fmt(rec[f'false_orders_week_{ns}'],1)} 張為假警報）；警示層偵測 {fmt(rec['events_detected_alert'])} 的事件、前置中位數 {fmt(rec['lead_median_alert'],0)} 天，注意層偵測 {fmt(rec['events_detected_watch'])}、前置 {fmt(rec['lead_median_watch'],0)} 天。有警示的事件中 {fmt(rec['watch_earlier_than_alert'])} 先出現注意標示，兩者相隔中位數 {fmt(rec['days_watch_to_alert_median_if_earlier'],0)} 天，注意層因此是給 focal point 預先關注的前哨。" if rec else "")
+    ens = D.get('tiers_model', 'tfm') != 'tfm'
+    tfm_rec = next((t for t in D.get('tiers_tfm', []) if rec and t['watch_p'] == rec['watch_p'] and t['alert_p'] == rec['alert_p']), None)
+    strata_rows = "".join(f"<tr><td style='white-space:nowrap'>{t['stratum']}</td><td class='num'>{t['n_events']}</td><td class='num'>{fmt(t[f'watch_flags_week_{ns}'],2)}</td><td class='num'>{fmt(t[f'alert_orders_week_{ns}'],2)}</td><td class='num'>{fmt(t[f'false_orders_week_{ns}'],2)}</td><td class='num'>{fmt(t['alert_sensitivity'])}</td><td class='num'>{fmt(t['alert_ppv'])}</td><td class='num'>{fmt(t['events_detected_alert'])}</td><td class='num'>{fmt(t['lead_median_alert'],1)}</td></tr>"
+                          for t in D.get('tiers_strata', []) if rec and t['watch_p'] == rec['watch_p'] and t['alert_p'] == rec['alert_p'])
+    tfm_cmp = (f"同一組門檻下單用 TimesFM：每週 {fmt(tfm_rec[f'alert_orders_week_{ns}'],2)} 張查證單（假 {fmt(tfm_rec[f'false_orders_week_{ns}'],2)} 張）、警示敏感度 {fmt(tfm_rec['alert_sensitivity'])}、PPV {fmt(tfm_rec['alert_ppv'])}；"
+               f"集成為 {fmt(rec[f'alert_orders_week_{ns}'],2)} 張（假 {fmt(rec[f'false_orders_week_{ns}'],2)} 張）、{fmt(rec['alert_sensitivity'])}、{fmt(rec['alert_ppv'])}，假警報較少、偵測較多。") if (ens and tfm_rec) else ""
+    tier_strata_html = ((f'<div class="sub" style="margin-top:10px">建議組合分層（同樣以 {ns} 站換算）：轄區的工作量依它在哪裡、在不在流行年差數倍；流行年 = 台南 + 高雄本土病例 ≥ 1,000 例的年份。</div>'
+                    '<div class="tbl-wrap"><table class="tbl compact"><thead><tr><th style="white-space:nowrap">分層</th><th class="num">事件</th><th class="num">注意/週</th><th class="num">警示單/週</th><th class="num">其中假</th><th class="num">警示敏感度</th><th class="num">警示 PPV</th><th class="num">警示偵測事件</th><th class="num">警示前置</th></tr></thead>'
+                    f'<tbody>{strata_rows}</tbody></table></div>') if strata_rows else "")
+    rec_text = (f"<b>建議起點：注意 {rec['watch_p']} / 警示 {rec['alert_p']}。</b>{ns} 站的轄區每週約 {fmt(rec[f'watch_flags_week_{ns}'],1)} 個注意標示、{fmt(rec[f'alert_orders_week_{ns}'],1)} 張查證單（其中約 {fmt(rec[f'false_orders_week_{ns}'],1)} 張為假警報）；警示層偵測 {fmt(rec['events_detected_alert'])} 的事件、前置中位數 {fmt(rec['lead_median_alert'],0)} 天，注意層偵測 {fmt(rec['events_detected_watch'])}、前置 {fmt(rec['lead_median_watch'],0)} 天。有警示的事件中 {fmt(rec['watch_earlier_than_alert'])} 先出現注意標示，兩者相隔中位數 {fmt(rec['days_watch_to_alert_median_if_earlier'],0)} 天，注意層因此是給 focal point 預先關注的前哨。{tfm_cmp}" if rec else "")
     cl_rows = "".join(f"<tr><td class='num'>{c['C_over_L']}</td><td class='num'>{c['p_star']}</td><td class='num'>{fmt(c['sensitivity'])}</td><td class='num'>{fmt(c['false_alarm_per100'],1)}</td><td class='num'>{fmt(c['ppv'])}</td><td class='num'>{fmt(c['events_detected'])}</td><td class='num'>{fmt(c['lead_median'],1)}</td></tr>" for c in D['cost_loss'])
     asof_auc_txt = fmt(D['auc']['asof']['tfm']) if 'asof' in D['auc'] else (f"{fmt(D['asof_ref']['auc_asof'])}（第二輪台南高雄回測）" if D.get('asof_ref') else "—")
     n_modes_cn = {2: "兩", 3: "三"}.get(len(D['modes']), str(len(D['modes'])))
@@ -337,7 +355,7 @@ def render_html(D: dict) -> dict[str, str]:
         <li><b>資料</b>：每天下載疾管署開放資料「<a href="https://data.cdc.gov.tw/dataset/dengue-daily-determined-cases-1998">登革熱1998年起每日確定病例統計</a>」（CC0，每日早上更新，內容到前一天），取本土確定病例、依居住地鄉鎮與發病日，作為起點當日可得的快照，再除以同一檔案算出的通報完整度（回測的 asof_adj 模式）。範圍是全台 2008 年起有本土病例的鄉鎮。2026-12-01 前用 NIDSS 網站查詢台南、高雄、屏東 108 鄉鎮，兩個來源在同日快照完全一致；開放資料沒有檢驗中個案。</li>
         <li><b>閾值</b>：EWARN 規則，前 3 週週均值 × 2，下限 3 例；<b>p</b> 為模型 9 個分位數內插的「7 日累計達閾值」機率，14 天內取最大。</li>
         <li><b>集成</b>（2026-10-14 起）：p 為 TimesFM 與「鄰近 KDE」的機率平均。KDE 以近 60 天每個本土病例的最小統計區中心點為點（缺座標者放在該鄉鎮歷史病例座標的加權平均點），以 2 km 高斯核估各區的鄰近強度，再與自身持續各半；相鄰區有病例時本區的 p 會先被拉高。回測（全台 274 鄉鎮 × 12 年）顯示集成在流行城市裡尚未升級的區明顯優於單用 TimesFM。表中「TimesFM / 鄰近 KDE」為兩個分量。</li>
-        <li><b>標示</b>：p ≥ 警示門檻 → 警示（建議開查證單）；p ≥ 注意門檻 → 注意（focal point 預先關注）。門檻與工作量見<a href="report.html">驗證報告</a>「應用情境與工作量」的兩級門檻表（以 TimesFM 單模型推得，集成版待重算）。</li>
+        <li><b>標示</b>：p ≥ 警示門檻 → 警示（建議開查證單）；p ≥ 注意門檻 → 注意（focal point 預先關注）。門檻與工作量見<a href="report.html">驗證報告</a>「應用情境與工作量」的兩級門檻表（2026-12-01 以集成機率在全台 274 鄉鎮回測重算，建議注意 0.3 / 警示 0.4 不變）。</li>
         <li><b>平靜期</b>：沒有本土病例時各區機率接近 0，表格只列有標示或近 14 天有病例的區；完整鄉鎮清單在 <a href="latest.json">latest.json</a>。</li>
         <li>每次預測都存檔（<code>dengue_ewarn/outputs/forecast_log/</code>），日後與最終資料比對評估。</li></ul></div>
     </div>
@@ -439,10 +457,11 @@ def render_html(D: dict) -> dict[str, str]:
         <li>換算「14 天內突破閾值的機率」；兩級門檻：<b>注意</b>（p* 低，只在儀表板標示）與<b>警示</b>（p* 高，產生查證工作單）。</li>
         <li>警示不自動觸發行動：工作單預填原始通報資料，推送給區級 focal point，依 EWARN 在 24 小時內查證。</li>
         <li>失效防護：若通報完整度異常（例如災後通報中斷）、機率校準偏離（第 4 節校準圖）或 context 分布位移，系統降級為 EWARN/EWMA 規則並強制人工覆核。</li></ol></div>
-      <div class="card"><h3>兩級門檻的工作量表（{MM} 原始機率；示例：一個轄區 {D['n_sites_example']} 個站點）</h3>
+      <div class="card"><h3>兩級門檻的工作量表（{'每日預警用的集成機率：TimesFM + 鄰近 KDE，' if ens else ''}{MM} 原始機率；示例：一個轄區 {D['n_sites_example']} 個站點）</h3>
         <div class="sub">注意 = 機率 ≥ 注意門檻，只在儀表板標示；警示 = 機率 ≥ 警示門檻，產生查證工作單。每週數字 = 每站每週比例 × {D['n_sites_example']} 站；「先有注意」= 有警示的事件中，注意標示比警示更早出現的比例，其後為這些事件從注意到警示的天數中位數。</div>
         <div class="tbl-wrap"><table class="tbl compact"><thead><tr><th class="num">注意 p</th><th class="num">警示 p</th><th class="num">注意/週</th><th class="num">警示單/週</th><th class="num">其中假</th><th class="num">注意敏感度</th><th class="num">警示敏感度</th><th class="num">警示 PPV</th><th class="num">警示偵測事件</th><th class="num">警示前置</th><th class="num">先有注意</th><th class="num">注意→警示天</th></tr></thead><tbody>{tier_rows}</tbody></table></div>
         <p class="source">{rec_text}</p>
+        {tier_strata_html}
         <div class="tbl-wrap" style="margin-top:10px"><table class="tbl compact"><thead><tr><th class="num">C / L</th><th class="num">預設 p*</th><th class="num">敏感度</th><th class="num">假警報/100 週</th><th class="num">PPV</th><th class="num">偵測事件</th><th class="num">前置中位數</th></tr></thead><tbody>{cl_rows}</tbody></table></div>
         <p class="source">成本損失法：p* = 一次查證成本 C ÷ 漏報損失 L。C/L = 0.1 代表「查證 10 次的成本才等於漏掉一次群聚」，門檻低、寧可多查；C/L = 0.5 則只在機率過半時才查。</p></div>
     </div>
@@ -457,7 +476,7 @@ def render_html(D: dict) -> dict[str, str]:
         <li>機率略保守、區間略寬（{MM} 的 80% 涵蓋率 {fmt(cov80_adj)}，h = 7）；可做機率校準再用。</li>
         <li>TimesFM 3.0 為非商業授權且 330M 參數，邊緣端需蒸餾或改用 2.5；本頁只驗證「基礎模型層」的價值。</li></ul></div>
       <div class="card"><h3>下一步</h3><ul class="findings readme">
-        <li>機率校準與兩級門檻工作量表已完成（04、06 節）：原始機率直接使用、建議注意 0.3 / 警示 0.5；下一步把工作量表拆成流行年與平靜年兩欄。</li>
+        <li>機率校準與兩級門檻工作量表已完成（04、06 節）：原始機率直接使用{f"、建議注意 {rec['watch_p']} / 警示 {rec['alert_p']}" if rec else ""}{"（以每日預警用的集成機率重算，並依地區與流行年分層）" if ens else ""}。</li>
         <li>同城市鄉鎮的多變量聯合預測、鄰區病例與雨量作為共變數。</li>
         <li>Farrington flexible 基準；每日起點；另一種「群聚起始」事件定義（7 日累計 ≥ 3 且前 14 天為 0）。</li>
         <li>把同一流程套到週層級的急性腹瀉、腸病毒、類流感（RODS），完成情境一四類症候群。</li></ul></div>

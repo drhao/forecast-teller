@@ -22,7 +22,7 @@ forecast_now.py — 登革熱鄉鎮即時預警：以資料日為起點，對各
      該鄉鎮歷史病例座標的加權平均點（data/kde_geometry.csv），固定 2 km 高斯核在各村里點取強度 → 鄉鎮占比 × 全域
      總量趨勢投影，與自身持續各半（kde_mix_fix_town）→ 負二項分位數 → P(突破)。
      集成 = TimesFM 與 KDE 的「14 天內突破」機率平均（回測 ensp_tfm_kde_mix_fix_town），標示依集成機率。
-  5. 標示：p ≥ alert → 警示、p ≥ watch → 注意（預設 0.3 / 0.4，第二版兩級門檻建議，集成門檻待重算）；另列「已達閾值」規則。
+  5. 標示：p ≥ alert → 警示、p ≥ watch → 注意（預設 0.3 / 0.4；2026-12-01 以集成機率在全台回測重算兩級門檻表，建議不變，calibrate.py --model ensp_tfm_kde_mix_fix）；另列「已達閾值」規則。
 
 輸出：
   outputs/latest/dengue_alerts.csv                 每區一列（含 7 日累計、閾值、p 各 horizon、標示）
@@ -307,9 +307,9 @@ def main() -> int:
                          "完整度校正的延遲分布來自個案檔（發病日至 2025-07），假設至今未變；待每日快照累積後改用快照重估。"])
               + ["機率為 9 個分位數內插的近似值（尾端夾在 0.02–0.98）。"]
               + (["標示依 TimesFM 與鄰近 KDE 的機率平均：KDE 以各病例的最小統計區中心點（缺座標者用鄉鎮歷史病例座標的加權平均點）為點，以 2 km 高斯核估各區的鄰近強度，與自身持續各半（回測 ensp_tfm_kde_mix_fix）。"
-                  "注意 / 警示門檻沿用 TimesFM 版的建議值，集成版的工作量表待重算。"] if method == "ensp_tfm_kde_mix_fix" else
+                  "注意 / 警示門檻（0.3 / 0.4）由集成機率在全台 274 鄉鎮回測的兩級門檻工作量表選出（驗證報告「應用情境與工作量」）。"] if method == "ensp_tfm_kde_mix_fix" else
                  ["標示依 TimesFM 與鄰近 KDE 的機率平均（2026-10-14 起）：KDE 把各鄉鎮近 60 天的校正後病例放在該鄉鎮歷史病例座標的加權平均點，以 2 km 高斯核估各區的鄰近強度；"
-                  "即時資料只有鄉鎮層級，回測顯示與個案座標版的差異可忽略（PLAN_erakde §10.6）。注意 / 警示門檻沿用 TimesFM 版的建議值，集成版的工作量表待重算。"] if method != "tfm" else [])}
+                  "即時資料只有鄉鎮層級，回測顯示與個案座標版的差異可忽略（PLAN_erakde §10.6）。注意 / 警示門檻沿用個案座標集成版的建議值（0.3 / 0.4）。"] if method != "tfm" else [])}
     SITE_DIR.mkdir(parents=True, exist_ok=True)
     (SITE_DIR / "latest.json").write_text(json.dumps(latest, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
 

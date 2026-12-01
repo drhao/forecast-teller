@@ -26,7 +26,7 @@
         <li><b>資料</b>：每天下載疾管署開放資料「<a href="https://data.cdc.gov.tw/dataset/dengue-daily-determined-cases-1998">登革熱1998年起每日確定病例統計</a>」（CC0，每日早上更新，內容到前一天），取本土確定病例、依居住地鄉鎮與發病日，作為起點當日可得的快照，再除以同一檔案算出的通報完整度（回測的 asof_adj 模式）。範圍是全台 2008 年起有本土病例的鄉鎮。2026-12-01 前用 NIDSS 網站查詢台南、高雄、屏東 108 鄉鎮，兩個來源在同日快照完全一致；開放資料沒有檢驗中個案。</li>
         <li><b>閾值</b>：EWARN 規則，前 3 週週均值 × 2，下限 3 例；<b>p</b> 為模型 9 個分位數內插的「7 日累計達閾值」機率，14 天內取最大。</li>
         <li><b>集成</b>（2026-10-14 起）：p 為 TimesFM 與「鄰近 KDE」的機率平均。KDE 以近 60 天每個本土病例的最小統計區中心點為點（缺座標者放在該鄉鎮歷史病例座標的加權平均點），以 2 km 高斯核估各區的鄰近強度，再與自身持續各半；相鄰區有病例時本區的 p 會先被拉高。回測（全台 274 鄉鎮 × 12 年）顯示集成在流行城市裡尚未升級的區明顯優於單用 TimesFM。表中「TimesFM / 鄰近 KDE」為兩個分量。</li>
-        <li><b>標示</b>：p ≥ 警示門檻 → 警示（建議開查證單）；p ≥ 注意門檻 → 注意（focal point 預先關注）。門檻與工作量見<a href="report.html">驗證報告</a>「應用情境與工作量」的兩級門檻表（以 TimesFM 單模型推得，集成版待重算）。</li>
+        <li><b>標示</b>：p ≥ 警示門檻 → 警示（建議開查證單）；p ≥ 注意門檻 → 注意（focal point 預先關注）。門檻與工作量見<a href="report.html">驗證報告</a>「應用情境與工作量」的兩級門檻表（2026-12-01 以集成機率在全台 274 鄉鎮回測重算，建議注意 0.3 / 警示 0.4 不變）。</li>
         <li><b>平靜期</b>：沒有本土病例時各區機率接近 0，表格只列有標示或近 14 天有病例的區；完整鄉鎮清單在 <a href="latest.json">latest.json</a>。</li>
         <li>每次預測都存檔（<code>dengue_ewarn/outputs/forecast_log/</code>），日後與最終資料比對評估。</li></ul></div>
     </div>
@@ -47,7 +47,7 @@
     </div>
   </section>
 </main>
-<footer class="site-footer">資料：回測用疾病管制署登革熱每日確定病例（Internet Archive 2025-07-29 保存之官方檔案）；每日預警用疾管署開放資料「登革熱1998年起每日確定病例統計」（<a href="https://data.cdc.gov.tw/dataset/dengue-daily-determined-cases-1998">dengue-daily-determined-cases-1998</a>，CC0）。模型：google/timesfm-3.0-pytorch（非商業授權）。子專案 dengue_ewarn；圖表依《疫情資料視覺化指引》v1.1。產生時間 2026-12-01T15:57+08:00。</footer>
+<footer class="site-footer">資料：回測用疾病管制署登革熱每日確定病例（Internet Archive 2025-07-29 保存之官方檔案）；每日預警用疾管署開放資料「登革熱1998年起每日確定病例統計」（<a href="https://data.cdc.gov.tw/dataset/dengue-daily-determined-cases-1998">dengue-daily-determined-cases-1998</a>，CC0）。模型：google/timesfm-3.0-pytorch（非商業授權）。子專案 dengue_ewarn；圖表依《疫情資料視覺化指引》v1.1。產生時間 2026-12-01T17:28+08:00。</footer>
 <script>
 (async function(){
   try{
