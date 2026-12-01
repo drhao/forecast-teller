@@ -11,7 +11,7 @@
 | `data_processed/` | 鄉鎮 × 日面板、通報延遲直方圖（`build_panel.py` 產生） |
 | `src/dengue_ewarn/` | `data.py` 面板與 as-of 重建、`alerts.py` 機率/偵測器/前置時間、`baselines.py`、`model.py`（TimesFM 3.0 MLX 包裝，與流感模組相同）、`calibration.py` 機率校準（等張回歸、Platt、留一年交叉驗證）與兩級門檻工作量、`site.py` 報告頁 |
 | `scripts/` | `build_panel.py` → `run_backtest.py` → `make_report.py` → `calibrate.py` → `make_practical.py`（白話解讀用：每季警示數、簡單規則對照、真實案例）→ `build_site.py` |
-| `scripts/fetch_opendata.py`、`forecast_now.py`、`daily_update.sh` | 即時預警（每日）：2026-12-01 起下載疾管署開放資料個案檔（`dengue-daily-determined-cases-1998`，條件式請求）→ 全台 2008 年起有本土病例的鄉鎮 × 日 → asof_adj（完整度由同一檔案計算）→ TimesFM 14 天 + 鄰近 KDE（個案座標）→ 集成突破機率與兩級標示；紀錄在 `data/opendata_history.csv` 與 `outputs/forecast_log/`；2026-12-01 前用 `fetch_nidss.py`（NIDSS 網站，108 鄉鎮），`forecast_now.py --source nidss` 仍可用；見 PLAN §15 |
+| `scripts/fetch_opendata.py`、`forecast_now.py`、`daily_update.sh` | 即時預警（每日）：2026-12-01 起下載疾管署開放資料個案檔（`dengue-daily-determined-cases-1998`，條件式請求）→ 全台 2008 年起有本土病例的鄉鎮 × 日 → asof_adj（完整度由同一檔案計算）→ TimesFM 14 天 + 鄰近 KDE（個案座標）→ 集成突破機率與兩級標示，另出村里熱點清單（`village_live.py`，未來 14 天新增 ≥ 2 例的機率，PLAN_erakde §11.5）；紀錄在 `data/opendata_history.csv` 與 `outputs/forecast_log/`；2026-12-01 前用 `fetch_nidss.py`（NIDSS 網站，108 鄉鎮），`forecast_now.py --source nidss` 仍可用；見 PLAN §15 |
 | `outputs/backtest/` | 逐起點預測（parquet）、`dengue_REPORT.md`、p* 掃描、前置時間、配對比較 CSV；`dengue_CALIBRATION_REPORT.md` 與校準指標、細掃描、兩級門檻（`dengue_two_tier.csv`）、成本損失表 |
 | `outputs/figures/` | 案例圖與示意圖 |
 

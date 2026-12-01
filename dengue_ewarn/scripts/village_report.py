@@ -68,6 +68,19 @@ for mode in args.modes:
                     rows.append({"mode": mode, "event": f"≥{k_ev}", "region": reg, "stratum": st, "model": mdl, "village-origins": len(gs), "events": int(evs.sum()),
                                  "event_rate": evs.mean(), "AUC": auc(evs, gs[mdl].to_numpy()) if 0 < evs.sum() < len(evs) else np.nan})
 met = pd.DataFrame(rows); met.to_csv(bt / f"{args.tag}_village_metrics.csv", index=False)
+
+# calibration of P(>= 2 new cases in 14 d) per model (all villages × origins pooled), for the daily hotspot list's caveat
+cal_rows = []
+for mode in args.modes:
+    res = pd.read_parquet(bt / f"{args.tag}_{mode}_village.parquet")
+    if args.years:
+        res = res[res.year.isin(args.years)]
+    ev = (res.y >= 2).to_numpy()
+    for mdl in [c for c in res.columns if c not in ("origin", "v", "y", "own_raw", "year")]:
+        b = pd.cut(res[mdl], [-1e-9, .01, .02, .05, .1, .2, .3, .5, .7, .9, 1.0])
+        g = pd.DataFrame({"bin": b, "p": res[mdl], "ev": ev}).groupby("bin", observed=True).agg(n=("ev", "size"), mean_pred=("p", "mean"), observed=("ev", "mean")).reset_index()
+        g.insert(0, "model", mdl); g.insert(0, "mode", mode); g["bin"] = g["bin"].astype(str); cal_rows.append(g)
+cal = pd.concat(cal_rows, ignore_index=True); cal.to_csv(bt / f"{args.tag}_village_calibration.csv", index=False)
 for mode in args.modes:
     for k_ev in (2, 3):
         sub = met[(met["mode"] == mode) & (met.event == f"≥{k_ev}")]

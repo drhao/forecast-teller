@@ -31,8 +31,23 @@
         <li>每次預測都存檔（<code>dengue_ewarn/outputs/forecast_log/</code>），日後與最終資料比對評估。</li></ul></div>
     </div>
   </section>
+  <section id="village-hotspots" hidden>
+    <div class="section-head"><span class="section-num">02</span><h2>村里熱點：未來 14 天新增 ≥ 2 例的機率</h2><span class="en">Village hotspots (daily)</span></div>
+    <div class="kpi-strip" id="vh-kpis"></div>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:18px">
+      <div class="card"><h3>今日村里清單</h3><div class="sub" id="vh-sub"></div><div class="tbl-wrap"><table class="tbl compact"><thead><tr><th class="num">排名</th><th>縣市</th><th>鄉鎮</th><th>村里</th><th class="num">近 14 天確定</th><th>最近發病日</th><th class="num">P（14 天內新增 ≥ 2 例）</th><th class="num">所屬鄉鎮 p（突破閾值）</th></tr></thead><tbody id="vh-rows"></tbody></table></div>
+        <p class="source" id="vh-notes"></p></div>
+      <div class="card"><h3>怎麼讀</h3><ul class="findings readme">
+        <li><b>事件</b>：起點後 14 天內（明天起算）該村里新增本土確定病例 ≥ 2 例；今天與之前的病例不計入。這是研究用的定義，疾管署沒有正式的村里層級規則。分母是國土測繪中心村里界的全部村里。</li>
+        <li><b>和鄉鎮預警不同</b>：鄉鎮的 p 問的是「7 日累計會不會突破 EWARN 閾值」，村里的 P 問的是「會不會再出現 2 例」，門檻低很多，所以同一個地方常見村里 P 高、鄉鎮 p 低。村里清單用來決定孳清、噴藥與衛教先去哪幾個里，鄉鎮標示用來判斷是否進入流行。</li>
+        <li><b>模型</b>：近 60 天每個本土病例放在最小統計區中心點，以 RVKDE 自適應帶寬（點密時帶寬小、點疏時大，0.2–5 km）估各村里中心的鄰近強度，乘上全台近期病例總量與趨勢，再與村里自身近 14 天的病例數各半，換算負二項下「≥ 2 例」的機率。村里目前沒有病例時，P 完全來自鄰近村里。</li>
+        <li id="vh-bt"><b>回測</b>：</li>
+        <li id="vh-cal"><b>機率怎麼解讀</b>：</li>
+        <li><b>限制</b>：村里沒有人口分母，大村里與小村里同樣看待；病例依居住地，不是感染地；病例歸村里先比對個案檔的村里名，對不到時用座標找同鄉鎮最近的村里中心（即時版沒有村里界圖）。</li></ul></div>
+    </div>
+  </section>
 </main>
-<footer class="site-footer">資料：回測用疾病管制署登革熱每日確定病例（Internet Archive 2025-07-29 保存之官方檔案）；每日預警用疾管署開放資料「登革熱1998年起每日確定病例統計」（<a href="https://data.cdc.gov.tw/dataset/dengue-daily-determined-cases-1998">dengue-daily-determined-cases-1998</a>，CC0）。模型：google/timesfm-3.0-pytorch（非商業授權）。子專案 dengue_ewarn；圖表依《疫情資料視覺化指引》v1.1。產生時間 2026-12-01T15:35+08:00。</footer>
+<footer class="site-footer">資料：回測用疾病管制署登革熱每日確定病例（Internet Archive 2025-07-29 保存之官方檔案）；每日預警用疾管署開放資料「登革熱1998年起每日確定病例統計」（<a href="https://data.cdc.gov.tw/dataset/dengue-daily-determined-cases-1998">dengue-daily-determined-cases-1998</a>，CC0）。模型：google/timesfm-3.0-pytorch（非商業授權）。子專案 dengue_ewarn；圖表依《疫情資料視覺化指引》v1.1。產生時間 2026-12-01T15:57+08:00。</footer>
 <script>
 (async function(){
   try{
@@ -51,6 +66,26 @@
     document.getElementById('la-sub').textContent = rows.length ? `列出有標示、已達閾值或近 14 天有病例${T.pending14 == null ? '' : ' / 檢驗中'}的區（${rows.length} 區），依 14 天內突破機率排序` : '目前沒有任何區有標示或近 14 天有本土病例。';
     document.getElementById('la-rows').innerHTML = rows.map(x => `<tr class="${x.tier==='警示'?'best':''}"><td>${x.county}</td><td>${x.town}</td><td class="num">${x.known7}</td><td class="num">${f(x.adj7,1)}</td><td class="num">${f(x.thr,1)}</td><td class="num">${x.pending14 == null ? "—" : x.pending14}</td><td class="num">${f(x.p_h7)}</td><td class="num"><b>${f(x.p_any14)}</b></td><td class="num">${x.p_any14_kde==null ? "—" : f(x.p_any14_tfm) + " / " + f(x.p_any14_kde)}</td><td class="num">${f(x.median_h14,1)}（${f(x.q90_h14,1)}）</td><td>${x.tier||(x.rule_now?'已達閾值':'')}</td></tr>`).join('');
     document.getElementById('la-notes').textContent = (L.notes||[]).join(' ') + ' 產生時間 ' + L.generated_at + '。';
+    const V = L.villages;
+    if (V) {
+      document.getElementById('village-hotspots').hidden = false;
+      const pc = v => (v==null) ? '—' : Math.round(v * 100) + '%';
+      const B = V.backtest || {}, tk = B['台南高雄'] || {}, ot = B['其他縣市'] || {};
+      document.getElementById('vh-kpis').innerHTML = [
+        ['P ≥ 0.5 / ≥ 0.3 的村里', V.n_p50 + ' / ' + V.n_p30, '全台 ' + V.n_villages.toLocaleString('zh-Hant-TW') + ' 個村里'],
+        ['近 14 天有本土病例的村里', String(V.n_with_cases14), '依居住地、發病日'],
+        ['今日清單', V.list.length + ' 個村里', '前 ' + V.list_k + ' 名中 P ≥ ' + V.list_min_p + ' 者'],
+        ['回測：每日前 30 名的命中率', pc(tk.precision_at_30), '台南高雄；其他縣市 ' + pc(ot.precision_at_30)]
+      ].map(([a,b,c]) => `<div class="kpi"><div class="label">${a}</div><div class="value">${b}</div><div class="sub">${c}</div></div>`).join('');
+      document.getElementById('vh-sub').textContent = V.list.length ? `依 P 排序；只列前 ${V.list_k} 名且 P ≥ ${V.list_min_p} 的村里（P ≥ 0.01 或近 14 天有病例的村里見 dengue_ewarn/outputs/latest/dengue_village_hotspots.csv）` : `目前沒有任何村里的 P ≥ ${V.list_min_p}。`;
+      document.getElementById('vh-rows').innerHTML = V.list.map(x => `<tr class="${x.p_ge2_14d >= 0.5 ? 'best' : ''}"><td class="num">${x.rank}</td><td>${x.county}</td><td>${x.town}</td><td>${x.village}</td><td class="num">${x.cases14}</td><td>${x.last_onset || '—'}</td><td class="num"><b>${f(x.p_ge2_14d)}</b></td><td class="num">${f(x.town_p_any14)}</td></tr>`).join('');
+      if (tk.precision_at_30 != null) document.getElementById('vh-bt').innerHTML = `<b>回測</b>（全台村里 × 12 年 6–12 月、每 2 天一個起點、只用起點當日可得資料）：每天取 P 最高的 30 個村里，台南高雄平均 ${pc(tk.precision_at_30)} 在 14 天內真的新增 ≥ 2 例，涵蓋當天全部事件的 ${pc(tk.recall_at_30)}（前 100 名 ${pc(tk.recall_at_100)}）；其他縣市分別為 ${pc(ot.precision_at_30)}、${pc(ot.recall_at_30)}。村里目前 0 例時，排序的 AUC 台南高雄 ${f(tk.auc_zero_case)}、其他縣市 ${f(ot.auc_zero_case)}，只看村里自身序列在這一層完全沒有資訊（0.50）。`;
+      const C = V.calibration || [], cb = s => C.find(c => c.bin === s);
+      const c1 = cb('(0.2, 0.3]'), c2 = cb('(0.5, 0.7]'), c3 = cb('(0.7, 0.9]'), c0 = cb('(0.05, 0.1]');
+      if (c1 && c2 && c3 && c0) document.getElementById('vh-cal').innerHTML = `<b>機率怎麼解讀</b>：回測中 P 在 0.2–0.3 的村里實際發生 ${pc(c1.obs)}、0.5–0.7 實際 ${pc(c2.obs)}、0.7–0.9 實際 ${pc(c3.obs)}，高端略偏高；P 在 0.05–0.1 的實際 ${pc(c0.obs)}，低端略偏低。排序比數值本身可靠，清單請當作「先去哪裡」的順序。`;
+      const A = V.assignment || {};
+      document.getElementById('vh-notes').textContent = `近 60 天本土確定 ${A.cases_60d} 例；其中 ${A.by_nearest_centroid_60d} 例村里名對不到現行村里、改用座標找同鄉鎮最近的村里中心，${A.unassigned_60d} 例沒有村里名也沒有座標、未列入。資料與起點同上；模型 ${V.model}（PLAN_erakde §11）。`;
+    }
   }catch(e){ console.warn('latest.json 載入失敗', e); }
 })();
 </script>

@@ -95,10 +95,10 @@
     </div>
   </section>
 </main>
-<footer class="site-footer">資料：回測用疾病管制署登革熱每日確定病例（Internet Archive 2025-07-29 保存之官方檔案）；每日預警用疾管署開放資料「登革熱1998年起每日確定病例統計」（<a href="https://data.cdc.gov.tw/dataset/dengue-daily-determined-cases-1998">dengue-daily-determined-cases-1998</a>，CC0）。模型：google/timesfm-3.0-pytorch（非商業授權）。子專案 dengue_ewarn；圖表依《疫情資料視覺化指引》v1.1。產生時間 2026-12-01T15:35+08:00。</footer>
+<footer class="site-footer">資料：回測用疾病管制署登革熱每日確定病例（Internet Archive 2025-07-29 保存之官方檔案）；每日預警用疾管署開放資料「登革熱1998年起每日確定病例統計」（<a href="https://data.cdc.gov.tw/dataset/dengue-daily-determined-cases-1998">dengue-daily-determined-cases-1998</a>，CC0）。模型：google/timesfm-3.0-pytorch（非商業授權）。子專案 dengue_ewarn；圖表依《疫情資料視覺化指引》v1.1。產生時間 2026-12-01T15:57+08:00。</footer>
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const D = await (await fetch('data.json?v=2026-12-01T1535')).json();   // cache-buster: regenerated with every build
+  const D = await (await fetch('data.json?v=2026-12-01T1557')).json();   // cache-buster: regenerated with every build
   const H = D.hs.map(String);
   EPI.linesChart(document.getElementById('c-wis'), [
     {label: 'TimesFM（' + D.main_mode + '）', data: D.wis_by_h[D.main_mode].tfm, kind: 'model'},

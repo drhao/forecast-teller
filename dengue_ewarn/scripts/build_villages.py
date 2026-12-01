@@ -3,7 +3,8 @@
 
   python scripts/build_villages.py [--shp data/village_shp/VILLAGE_NLSC_1150817]
 
-Writes data_processed/villages.parquet   — every village in the NLSC boundary file (TWD97 lon/lat): code, names, centroid
+Writes data/villages.csv                  — named villages (code, names, centroid km, area) for the daily hotspot list (in git)
+       data_processed/villages.parquet   — every village in the NLSC boundary file (TWD97 lon/lat): code, names, centroid
                                             (lon, lat → km in the kde.py frame), area km², county (臺 → 台), town
        data_processed/village_cases.parquet — local confirmed cases 2008+ with onset / report day, count, lon / lat and the
                                             village they fall in (point-in-polygon on the 最小統計區 centroid; cases without
@@ -93,5 +94,9 @@ loc["by_geometry"] = (by_name < 0)[assign >= 0] if False else np.where(by_name >
 print("assigned by geometry (old / missing village names) by year:", loc.groupby(loc.onset.dt.year).by_geometry.mean().round(2).to_dict())
 cases = loc[["onset", "report", "n", "county", "township", "lon", "lat", "villcode", "by_geometry"]].reset_index(drop=True)
 cases.to_parquet(out / "village_cases.parquet"); vil.drop(columns=["bx0", "bx1", "by0", "by1"]).to_parquet(out / "villages.parquet")
+# small git-tracked copy for the daily village hotspot list (forecast_now.py runs on any clone without the shapefile)
+vcsv = ROOT / "data" / "villages.csv"
+vil[vil.village != ""][["villcode", "county", "town", "village", "x_km", "y_km", "area_km2"]].round({"x_km": 4, "y_km": 4, "area_km2": 4}).to_csv(vcsv, index=False, encoding="utf-8-sig")
+print("saved", vcsv, f"({int((vil.village != '').sum())} named villages)")
 print("villages with ≥1 case:", cases.villcode.nunique(), "| cases by county (top):", cases.county.value_counts().head(4).to_dict())
 print("saved", out / "villages.parquet", out / "village_cases.parquet")

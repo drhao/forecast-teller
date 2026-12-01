@@ -46,6 +46,7 @@ from dengue_ewarn import DATA_DIR, OUTPUT_DIR, PROCESSED_DIR, SITE_DIR  # noqa: 
 from dengue_ewarn.alerts import prob_ge  # noqa: E402
 from dengue_ewarn.data import DMAX, completeness, ewarn_threshold, rolling7  # noqa: E402
 from dengue_ewarn import opendata as od  # noqa: E402
+from dengue_ewarn import village_live as vl  # noqa: E402
 
 LOG_HS = [1, 3, 7, 14]
 QCOLS = [f"q{q}" for q in range(10, 100, 10)]
@@ -80,6 +81,7 @@ def main() -> int:
     ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--no-model", action="store_true", help="只算閾值與已知資料，不跑 TimesFM（測試用）")
     ap.add_argument("--no-kde", action="store_true", help="不算鄰近 KDE 與集成，標示只依 TimesFM（2026-10-14 前的行為）")
+    ap.add_argument("--no-villages", action="store_true", help="不算村里熱點（只有 --source opendata 才會算）")
     ap.add_argument("--source", choices=["opendata", "nidss"], default="opendata", help="資料來源（預設開放資料；nidss 為 2026-11 以前的網站快照）")
     ap.add_argument("--data-dir", default=None, help="改讀別的快照目錄（測試用，例如注入病例的合成快照；opendata 讀其中的 Dengue_Daily.csv 與 opendata_meta.json）")
     ap.add_argument("--dry-run", action="store_true", help="只印結果，不寫 outputs / docs（測試用）")
@@ -188,7 +190,19 @@ def main() -> int:
                      "kde_median_h7": round(float(Qk[i, 6, 4]), 2) if Qk is not None else None, "kde_median_h14": round(float(Qk[i, H - 1, 4]), 2) if Qk is not None else None,
                      "method": method, "tier": tier[i]})
     tab = pd.DataFrame(rows).sort_values(["p_any14", "known7"], ascending=False).reset_index(drop=True)
+
+    # 村里熱點（PLAN_erakde §11.5，2026-12-01 起）：P(未來 14 天新增 ≥ 2 例)，只有開放資料有個案座標與村里
+    vtab, vstats = None, None
+    if src == "opendata" and not args.no_villages and vl.VILLAGES_CSV.exists():
+        vtab, vstats = vl.hotspots(ll, origin, days, hist, c)
+        town_p = dict(zip(tab.county + "|" + tab.town, tab.p_any14))
+        vtab["town_p_any14"] = (vtab.county + "|" + vtab.town).map(town_p)
+        print(f"村里熱點（{vstats['model']}）：{vstats['n_villages']:,} 個村里；近 60 天 {vstats['cases_60d']} 例，"
+              f"{vstats['by_nearest_centroid_60d']} 例村里名對不到改用最近村里中心、{vstats['unassigned_60d']} 例無法歸屬；"
+              f"p ≥ 0.3 的村里 {int((vtab.p_ge2_14d >= 0.3).sum())} 個、p ≥ 0.5 {int((vtab.p_ge2_14d >= 0.5).sum())} 個")
     if args.dry_run:
+        if vtab is not None:
+            print(vtab.head(10)[["rank", "county", "town", "village", "cases14", "last_onset", "p_ge2_14d", "town_p_any14"]].to_string(index=False))
         if args.dry_run_csv:
             tab.to_csv(args.dry_run_csv, index=False, encoding="utf-8-sig")
         print(f"[dry-run] 起點 {origin.date()}：注意 {int((tier == '注意').sum())}、警示 {int((tier == '警示').sum())}；最高 p {p_any.max():.2f}")
@@ -223,6 +237,41 @@ def main() -> int:
         new = pd.concat([old, new], ignore_index=True)
     new.to_csv(lp, index=False, encoding="utf-8-sig")
 
+    # 村里熱點：清單檔與 log（只存 p ≥ 0.01 或近 14 天有病例的村里；其餘視為排序最後）
+    vjson = None
+    if vtab is not None:
+        keep = vtab[(vtab.p_ge2_14d >= vl.LOG_MIN_P) | (vtab.cases14 > 0)]
+        keep.to_csv(out_dir / "dengue_village_hotspots.csv", index=False, encoding="utf-8-sig")
+        vlp = log_dir / "dengue_village_log.csv"
+        vnew = keep.assign(run_at=run_at, origin=origin.strftime("%Y-%m-%d"), model=vstats["model"])[
+            ["run_at", "origin", "model", "rank", "villcode", "county", "town", "village", "cases14", "p_ge2_14d"]]
+        if vlp.exists():
+            vold = pd.read_csv(vlp, dtype={"villcode": str}); vold = vold[vold.origin != origin.strftime("%Y-%m-%d")]   # 同一起點重跑取代
+            vnew = pd.concat([vold, vnew], ignore_index=True)
+        vnew.to_csv(vlp, index=False, encoding="utf-8-sig")
+        lst = vtab[vtab.p_ge2_14d >= vl.LIST_MIN_P].head(vl.LIST_K)
+        bt = OUTPUT_DIR / "backtest"
+        met = pd.read_csv(bt / "village_village_metrics.csv") if (bt / "village_village_metrics.csv").exists() else None
+        cal = pd.read_csv(bt / "village_village_calibration.csv") if (bt / "village_village_calibration.csv").exists() else None
+        backtest = None
+        if met is not None:
+            mm = met[(met["mode"] == "asof_adj") & (met.event == "≥2") & (met.model == vstats["model"])]
+            backtest = {r_.region: {"precision_at_30": round(float(r_["precision@30"]), 3), "recall_at_30": round(float(r_["recall@30"]), 3),
+                                    "recall_at_100": round(float(r_["recall@100"]), 3), "auc": round(float(r_.AUC), 3),
+                                    "auc_zero_case": round(float(mm[(mm.region == r_.region) & (mm.stratum == "0 例")].AUC.iloc[0]), 3),
+                                    "events": int(r_.events), "days_with_events": int(r_.days_with_events)}
+                        for _, r_ in mm[mm.stratum == "全部"].iterrows()}
+        calib = None
+        if cal is not None:
+            cc_ = cal[(cal["mode"] == "asof_adj") & (cal.model == vstats["model"])]
+            calib = [{"bin": b_, "n": int(n_), "pred": round(float(p_), 3), "obs": round(float(o_), 3)} for b_, n_, p_, o_ in zip(cc_.bin, cc_.n, cc_.mean_pred, cc_.observed)]
+        vjson = {"model": vstats["model"], "event": "起點後 14 天內（d+1..d+14 發病）村里新增本土確定病例 ≥ 2 例（起點當日與之前不計；研究用定義）",
+                 "n_villages": vstats["n_villages"], "list_k": vl.LIST_K, "list_min_p": vl.LIST_MIN_P,
+                 "n_p30": int((vtab.p_ge2_14d >= 0.3).sum()), "n_p50": int((vtab.p_ge2_14d >= 0.5).sum()),
+                 "n_with_cases14": int((vtab.cases14 > 0).sum()), "assignment": {k: vstats[k] for k in ("cases_60d", "by_nearest_centroid_60d", "unassigned_60d")},
+                 "list": lst[["rank", "county", "town", "village", "cases14", "last_onset", "p_ge2_14d", "town_p_any14"]].to_dict(orient="records"),
+                 "backtest": backtest, "calibration": calib}
+
     # 站台 JSON
     flagged = tab[tab.tier != ""]
     source_info = ({"name": "opendata", "label": "疾管署開放資料「登革熱1998年起每日確定病例統計」", "dataset": od.DATASET, "page": od.DATASET_PAGE,
@@ -246,6 +295,7 @@ def main() -> int:
               "by_county": [{"county": cty, "confirmed14": int(g.confirmed14.sum()), "pending14": int(g.pending14.sum()) if pend14 is not None else None, "known7": int(g.known7.sum()),
                              "n_watch": int((g.tier == "注意").sum()), "n_alert": int((g.tier == "警示").sum())} for cty, g in tab.groupby("county")],
               "flagged": flagged.to_dict(orient="records"), "table": tab.to_dict(orient="records"),
+              **({"villages": vjson} if vjson else {}),
               "notes": (["資料：疾管署開放資料「登革熱1998年起每日確定病例統計」（dengue-daily-determined-cases-1998，CC0），"
                          f"檔案更新於 {(meta.get('file_last_modified') or '')[:16].replace('T', ' ')}；本土確定病例，依居住地鄉鎮、依發病日。檔案內容即當日已研判確定的病例，作為起點當日可得快照（起點 = 檔案更新日前一天）。",
                          "2026-12-01 起改用開放資料（先前為 NIDSS 網站查詢）；兩者在 2026-11-09 的快照完全一致（台南、高雄、屏東 3,906 個鄉鎮 × 發病日）。開放資料沒有檢驗中個案，表中該欄留空。",
@@ -266,7 +316,7 @@ def main() -> int:
     print(f"[{src}] 起點 {origin.date()}（抓取 {meta['fetched_at']}）：{S} 區；近 14 天確定 {int(conf14.sum())}" + (f"、檢驗中 {int(pend14.sum())}" if pend14 is not None else "") + "；"
           f"注意 {latest['totals']['n_watch']}、警示 {latest['totals']['n_alert']}、已達閾值 {latest['totals']['n_rule_now']}；最高 p(14 天內突破) {p_any.max():.2f}")
     print(tab.head(10)[["county", "town", "known7", "adj7", "thr", "pending14", "p_h7", "p_any14", "p_any14_tfm", "p_any14_kde", "median_h14", "q90_h14", "tier"]].to_string(index=False))
-    print(f"寫入 {out_dir/'dengue_alerts.csv'}、{lp}（{len(new)} 列）、{SITE_DIR/'latest.json'}")
+    print(f"寫入 {out_dir/'dengue_alerts.csv'}、{lp}（{len(new)} 列）、{SITE_DIR/'latest.json'}" + ("、村里熱點清單與 log" if vjson else ""))
     return 0
 
 

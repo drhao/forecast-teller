@@ -433,7 +433,7 @@ nowcast 變體在流行中加速層的前置時間看起來較長（9–11 天�
 **排程**：`daily_update.sh` 改為 `fetch_opendata.py` → `forecast_now.py` → `build_site.py`，commit `opendata_meta.json` / `opendata_history.csv`；檔案在早上 06:30–07:00 更新，現有 08:30 的排程時間合適。
 
 **待辦（新增）**：
-- 開放資料有個案座標與村里代碼，村里層級熱點（PLAN_erakde §11）已可即時部署（待使用者決定）。
+- ~~村里層級熱點即時部署~~：2026-12-01 完成，每日預警頁第 02 節，見 PLAN_erakde §11.5。
 - 集成版兩級門檻表、KDE 總量投影改縣市別（同上）。
 
 ---

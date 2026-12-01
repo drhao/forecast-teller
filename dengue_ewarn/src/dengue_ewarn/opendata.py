@@ -102,6 +102,7 @@ def load_live(path: Path = LIVE_CSV) -> pd.DataFrame:
     ll["lon"] = pd.to_numeric(r["最小統計區中心點X"], errors="coerce")
     ll["lat"] = pd.to_numeric(r["最小統計區中心點Y"], errors="coerce")
     ll["village_code"] = r["居住村里代碼"]
+    ll["village_name"] = r["居住村里"]
     return ll
 
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 登革熱每日預警：下載疾管署開放資料個案檔 → 即時預測（TimesFM 3.0 + 鄰近 KDE，asof_adj）→ 重建 docs/dengue/（預警、驗證報告、方法三頁）→ [--push]
+# 登革熱每日預警：下載疾管署開放資料個案檔 → 鄉鎮突破機率（TimesFM 3.0 + 鄰近 KDE，asof_adj）與村里熱點 → 重建 docs/dengue/（預警、驗證報告、方法三頁）→ [--push]
 # 用法：dengue_ewarn/scripts/daily_update.sh [--push]
 # 範圍：全台 2008 年起有本土病例的鄉鎮（約 274 區）。資料：od.cdc.gov.tw/eic/Dengue_Daily.csv（約 18 MB，條件式請求，沒變就不重抓）；
 # 檔案每日早上 06:30–07:00 更新、內容到前一天，排程請設在 07:30 之後。
@@ -20,6 +20,7 @@ if [[ "${1:-}" == "--push" ]]; then
   (cd .. && git add docs/dengue/latest.json docs/dengue/index.html docs/dengue/report.html docs/dengue/method.html docs/dengue/data.json \
                     dengue_ewarn/data/opendata_meta.json dengue_ewarn/data/opendata_history.csv \
                     dengue_ewarn/outputs/latest/dengue_alerts.csv dengue_ewarn/outputs/forecast_log/dengue_forecast_log.csv \
+                    dengue_ewarn/outputs/latest/dengue_village_hotspots.csv dengue_ewarn/outputs/forecast_log/dengue_village_log.csv \
     && git commit -m "登革熱每日預警 $(date +%F)
 
 Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>" || echo "nothing to commit"; git push)
