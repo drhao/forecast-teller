@@ -56,7 +56,7 @@ class KDEParams:
     pseudo: float = 5.0           # pseudo-count in the trend ratio
     c_floor: float = 0.2
     points: str = "cases"         # "cases" = line-list points (backtest only); "town_centroid" / "town_villages" = township daily
-                                  # counts (what NIDSS gives in real time) placed at the township's historical case-weighted
+                                  # counts (township-only real-time data, e.g. NIDSS before 2026-12) placed at the township's historical case-weighted
                                   # centroid, or spread over its villages in proportion to the historical case shares
 
 

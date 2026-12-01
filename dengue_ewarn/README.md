@@ -6,11 +6,12 @@
 
 | 路徑 | 內容 |
 |---|---|
-| `data/Dengue_Daily.csv` | 疾管署登革熱每日確定病例（Internet Archive 2025-07-29 快照的官方檔案；不入版控） |
+| `data/Dengue_Daily.csv` | 疾管署登革熱每日確定病例（Internet Archive 2025-07-29 快照的官方檔案；不入版控）。回測與 KDE 幾何檔用它：現行開放資料檔把 2008–2020 年的最小統計區座標清空，不可用現行檔覆蓋 |
+| `data/opendata/Dengue_Daily.csv` | 即時預警用的現行開放資料檔（`fetch_opendata.py` 每日下載，不入版控） |
 | `data_processed/` | 鄉鎮 × 日面板、通報延遲直方圖（`build_panel.py` 產生） |
 | `src/dengue_ewarn/` | `data.py` 面板與 as-of 重建、`alerts.py` 機率/偵測器/前置時間、`baselines.py`、`model.py`（TimesFM 3.0 MLX 包裝，與流感模組相同）、`calibration.py` 機率校準（等張回歸、Platt、留一年交叉驗證）與兩級門檻工作量、`site.py` 報告頁 |
 | `scripts/` | `build_panel.py` → `run_backtest.py` → `make_report.py` → `calibrate.py` → `make_practical.py`（白話解讀用：每季警示數、簡單規則對照、真實案例）→ `build_site.py` |
-| `scripts/fetch_nidss.py`、`forecast_now.py`、`daily_update.sh` | 即時預警（2026-10-11 起每日；2026-10-14 起標示依 TimesFM 與鄰近 KDE 的機率平均，`build_kde_geometry.py` 產生 `data/kde_geometry.csv`）：從 NIDSS 網站抓台南 + 高雄 + 屏東 108 鄉鎮本土確定病例快照 → asof_adj → TimesFM 14 天 → 突破機率與兩級標示；紀錄在 `data/nidss_history.csv` 與 `outputs/forecast_log/`；見 PLAN §15 |
+| `scripts/fetch_opendata.py`、`forecast_now.py`、`daily_update.sh` | 即時預警（每日）：2026-12-01 起下載疾管署開放資料個案檔（`dengue-daily-determined-cases-1998`，條件式請求）→ 全台 2008 年起有本土病例的鄉鎮 × 日 → asof_adj（完整度由同一檔案計算）→ TimesFM 14 天 + 鄰近 KDE（個案座標）→ 集成突破機率與兩級標示；紀錄在 `data/opendata_history.csv` 與 `outputs/forecast_log/`；2026-12-01 前用 `fetch_nidss.py`（NIDSS 網站，108 鄉鎮），`forecast_now.py --source nidss` 仍可用；見 PLAN §15 |
 | `outputs/backtest/` | 逐起點預測（parquet）、`dengue_REPORT.md`、p* 掃描、前置時間、配對比較 CSV；`dengue_CALIBRATION_REPORT.md` 與校準指標、細掃描、兩級門檻（`dengue_two_tier.csv`）、成本損失表 |
 | `outputs/figures/` | 案例圖與示意圖 |
 
@@ -51,7 +52,7 @@ python scripts/build_site.py --tag dengue_all --panel dengue_all     # 站台改
 ## 每日即時預警
 
 ```bash
-dengue_ewarn/scripts/daily_update.sh --push   # 抓 NIDSS → forecast_now → build_site → commit 明確路徑 → push（約 15 分鐘）
+dengue_ewarn/scripts/daily_update.sh --push   # 下載開放資料 → forecast_now → build_site → commit 明確路徑 → push（約 3 分鐘）
 ```
 
 資料定義（衛生局收到日 = 通報日、依居住地、發病日序列作 as-of 快照）與產出說明見 [PLAN.md §15](PLAN.md)。launchd 每日排程：`launchd/com.drhao.forecast-teller.dengue-daily.plist`。

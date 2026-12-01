@@ -11,7 +11,7 @@
 <main>
   <div class="hero-kicker">Overview</div>
   <h1 class="page-title">台灣重點傳染病預測 <em>類流感、新冠、腸病毒、登革熱</em></h1>
-  <p class="lead">以 Google TimesFM 3.0 零樣本時間序列基礎模型，對疾管署監測資料做滾動預測。類流感、新冠、腸病毒每週更新未來 4 週的就診人次分布；登革熱每日更新台南、高雄、屏東各鄉鎮 14 天內突破 EWARN 閾值的機率。每張卡片的數字取自各疾病最新一次產出，點進去可看完整預測、回測、報告與方法。</p>
+  <p class="lead">以 Google TimesFM 3.0 零樣本時間序列基礎模型，對疾管署監測資料做滾動預測。類流感、新冠、腸病毒每週更新未來 4 週的就診人次分布；登革熱每日更新全台各鄉鎮 14 天內突破 EWARN 閾值的機率。每張卡片的數字取自各疾病最新一次產出，點進去可看完整預測、回測、報告與方法。</p>
   <div class="grid-2" id="cards"></div>
   <p class="source" id="foot-note"></p>
 </main>
@@ -43,11 +43,11 @@ function dengueCard(L) {
   if (!L) return `<div class="card dz-card"><h3><a href="${path}">登革熱</a></h3><p class="dz-headline">最新預警讀取失敗。</p>${links(path, pages)}</div>`;
   const T = L.totals, P = L.params;
   const st = T.n_alert > 0 ? ['on', '警示 ' + T.n_alert + ' 區'] : (T.n_watch > 0 ? ['watch', '注意 ' + T.n_watch + ' 區'] : ['off', '無標示']);
-  const top = [...L.table].sort((a, b) => (b.p_any14 ?? 0) - (a.p_any14 ?? 0)).slice(0, 5);
+  const top = [...L.table].sort((a, b) => ((b.p_any14 ?? 0) - (a.p_any14 ?? 0)) || ((b.confirmed14 ?? 0) - (a.confirmed14 ?? 0))).slice(0, 5);
   return `<div class="card dz-card">
     <h3><a href="${path}">登革熱</a><span class="status ${st[0]}">${st[1]}</span></h3>
-    <div class="dz-meta">起點 ${L.origin}（資料日）· 每日更新 · 台南、高雄、屏東 ${L.n_series} 鄉鎮</div>
-    <p class="dz-headline">近 14 天本土確定 ${T.confirmed14} 例、檢驗中 ${T.pending14} 例；注意 ${T.n_watch} 區、警示 ${T.n_alert} 區，已達 EWARN 閾值 ${T.n_rule_now} 區。門檻：注意 p ≥ ${P.watch_p}、警示 p ≥ ${P.alert_p}。</p>
+    <div class="dz-meta">起點 ${L.origin}（資料日）· 每日更新 · ${L.scope_text || ('台南、高雄、屏東 ' + L.n_series + ' 鄉鎮')}</div>
+    <p class="dz-headline">近 14 天本土確定 ${T.confirmed14} 例${T.pending14 == null ? '' : '、檢驗中 ' + T.pending14 + ' 例'}；注意 ${T.n_watch} 區、警示 ${T.n_alert} 區，已達 EWARN 閾值 ${T.n_rule_now} 區。門檻：注意 p ≥ ${P.watch_p}、警示 p ≥ ${P.alert_p}。</p>
     <div class="tbl-wrap"><table class="tbl compact"><thead><tr><th>14 天內突破機率最高的鄉鎮</th><th class="num">近 14 天確定</th><th class="num">p（14 天內）</th></tr></thead><tbody>
       ${top.map(x => `<tr><td>${x.county}${x.town}</td><td class="num">${x.confirmed14}</td><td class="num">${fmt(x.p_any14, 2)}</td></tr>`).join('')}</tbody></table></div>
     <div class="dz-nums">

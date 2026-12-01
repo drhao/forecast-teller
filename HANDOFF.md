@@ -94,7 +94,8 @@ forecast-teller/
 | `data/INFLUENZA_TYPE_YW.csv`、`INFLUENZA_MON_TYPE_YW.csv`（LARS 型別陽性數、檢驗件數） | 12 MB、5 MB | 內部（實驗室自動通報系統） |
 | `data/RESP_LAB.csv`（社區合約實驗室呼吸道病原體 PCR，UTF-8，2025 起） | 小 | 公開：NIDSS 首頁 `Home/Index?op=6`「全國每週呼吸道病原體分子生物學檢出情形」，`scripts/fetch_resp_lab.py` 抓取（累積檔，網站只顯示近兩年）；每次抓取的值另存 `data/resp_lab_history.csv`（進 git） |
 | `ev_forecast/data/NHI_EnteroviralInfection.csv`、`RODS_EnteroviralInfection.csv` | 8 MB、2 MB | 開放資料，`ev_forecast/scripts/refresh_data.sh` 可重新下載 |
-| `dengue_ewarn/data/Dengue_Daily.csv` | 22 MB | 疾管署官方檔已下架；用 Internet Archive 的 2025-07-29 快照 |
+| `dengue_ewarn/data/Dengue_Daily.csv` | 22 MB | Internet Archive 的 2025-07-29 快照，回測與 KDE 幾何檔用。官方檔 2026-12-01 確認已恢復每日更新，但現行檔把 2008–2020 年的最小統計區座標清空，所以這份快照不可被覆蓋 |
+| `dengue_ewarn/data/opendata/Dengue_Daily.csv` | 18 MB | 現行開放資料檔，`fetch_opendata.py` 每日條件式下載，即時預警用（不進 git；meta 與近 180 天歷史進 git） |
 | `.venv/`、`~/.cache/huggingface/` | — | 可重建 |
 
 可重建的中間檔：`data_processed/*.parquet`（`scripts/build_panel.py`，11 秒）、`outputs/backtest/*_forecasts.parquet`（各 suite 重跑，分鐘級）、`dengue_ewarn/outputs/backtest/*.parquet` 與 checkpoints（約 20 分鐘）、`ev_forecast/outputs/backtest/*.parquet`。回測的 summary CSV 與 REPORT.md 都在 git 內，不重跑也能看結果。
@@ -138,6 +139,7 @@ forecast-teller/
 - **事件定義（2026-10-01 統一）**：警示機率用各 context 模式在起點當日可得資料算的閾值（`thr`）；事件（真值）一律用最終資料算的閾值（`thr_final`），三種模式共用同一組事件。第一版各模式各用自己的閾值定義事件，AUC 與 p* 掃描不可比。
 - 流行年 / 平靜年由資料判定：該年面板內本土病例 ≥ 1,000（`data.epidemic_years`），目前為 2010、2011、2012、2014、2015、2023。
 - 驗證用固定的歷史快照即可（使用者 2026-10-01 說明），資料來源斷線（開放平臺 2026-03 下架、NIDSS 只有全國週計數）暫不處理。
+- **2026-12-01：開放資料個案檔恢復**（`od.cdc.gov.tw/eic/Dengue_Daily.csv`，每日 06:46 左右更新，內容到前一天）。即時預警改接它，見 PLAN §15.5；參考使用者的 tcdc-opendata skill（`drhao/tcdc-openchan`）。
 
 ### 4.4 新聞稿數字一律「待確認」
 
@@ -290,13 +292,13 @@ forecast-teller/
 
 **腸病毒（開放資料）**：先跑完流感的更新（面板提供 `rods_total`），再 `ev_forecast/scripts/weekly_update.sh --push`（自行下載、面板、預測、`log_forecast.py --project ev_forecast`、`evaluate_forecasts.py --project ev_forecast`、站台、commit `docs/ev` 與 `ev_forecast/{data_processed/coverage.json, data_processed/national_weekly.csv, outputs/latest, outputs/forecast_log}`）。每年初確認 `thresholds.csv` 是否要加新年度的閾值。
 
-**登革熱（每日）**：`dengue_ewarn/scripts/daily_update.sh --push`（抓 NIDSS 台南 + 高雄 + 屏東 108 鄉鎮快照約 13 分鐘 → `forecast_now.py`（TimesFM + 鄰近 KDE 集成） → `build_site.py` → commit `docs/dengue/{latest.json,index.html}`、`dengue_ewarn/data/nidss_*`、`outputs/latest/dengue_alerts.csv`、`outputs/forecast_log/dengue_forecast_log.csv`）。資料來自網站，任一 clone 可跑；launchd 排程 `dengue_ewarn/launchd/com.drhao.forecast-teller.dengue-daily.plist`（本機每天 08:30）。資料定義（衛生局收到日 = 通報日、依居住地、發病日序列作 as-of 快照、感染地規則無法套用的原因）見 `dengue_ewarn/PLAN.md` §15.1。
+**登革熱（每日）**：`dengue_ewarn/scripts/daily_update.sh --push`（下載疾管署開放資料個案檔（條件式請求，約 18 MB；2026-12-01 前為 NIDSS 網站 108 鄉鎮約 13 分鐘）→ 全台 274 鄉鎮 → `forecast_now.py`（TimesFM + 鄰近 KDE 集成） → `build_site.py` → commit `docs/dengue/{latest.json,index.html}`、`dengue_ewarn/data/opendata_{meta.json,history.csv}`、`outputs/latest/dengue_alerts.csv`、`outputs/forecast_log/dengue_forecast_log.csv`）。資料來自網站，任一 clone 可跑；launchd 排程 `dengue_ewarn/launchd/com.drhao.forecast-teller.dengue-daily.plist`（本機每天 08:30）。資料定義（衛生局收到日 = 通報日、依居住地、發病日序列作 as-of 快照、感染地規則無法套用的原因）見 `dengue_ewarn/PLAN.md` §15.1。
 
 ---
 
 ## 10. 待辦與候選下一步（都尚未開始，依使用者指示）
 
-- 登革熱 KDE 家族（ERAKDE）：規劃與先導結果見 `dengue_ewarn/PLAN_erakde.md`（2026-10-13）。先導（74 區 × 2015 / 2023，tag `dengue_kde`）：流行城市裡尚未升級的區，KDE 在同假警報率下優於 TimesFM；TimesFM 與 kde_mix 的機率平均在兩層都最好（AUC 已於 2026-10-14 以平均秩重算）。第二階段（全台 274 鄉鎮 × 12 年，tag `dengue_kde_all`，§10.5）確認：TimesFM 與固定 2 km KDE 混合版的機率平均（`ensp_tfm_kde_mix_fix`）在四層中三層 AUC 最高、同假警報率下敏感度全面不輸現行，列為即時預警候選主模型；RVKDE 自適應帶寬一律較差。即時版只能用鄉鎮層級輸入（個案檔已下架，NIDSS 只有鄉鎮 × 日計數）：以鄉鎮歷史病例座標的加權平均點 + 2 km 核（`kde_mix_fix_town`）重跑全台回測，與個案層級的差異 AUC ≤ 0.01（§10.6，tag `dengue_kde_town`），可直接部署但要在站台說明。村里層級熱點回測（§11，2026-10-14，tag `village`）：事件 = 未來 14 天新增 ≥ 2 例，全部 7,780 村里，KDE AUC 0.97、0 例分層 0.95，每日前 30 名精確率 0.41；即時版需個案座標，目前只能回測。**AUC 修正（2026-10-14）**：`alerts.auc` 原本對同分不取平均秩，機率下限 0.02 造成大量同分而使 AUC 偏高（TimesFM 全台 asof_adj 0.894 → 正確 0.843）；敏感度、假警報、前置時間不受影響。PLAN_erakde §10 的 AUC 已更正；PLAN.md §12–14 與站台的 AUC 待 `dengue_all`（兩模式）與 `dengue`（74 區）重跑後重產報告更正。第三階段已完成（2026-10-14，PLAN_erakde §12、PLAN §15）：`forecast_now.py` 的標示改依 TimesFM 與鄰近 KDE（`kde_mix_fix_town`）的機率平均，log 與站台保留兩個分量；幾何檔 `data/kde_geometry.csv` 進 git。待辦：集成版兩級門檻表、KDE 總量改縣市別。論文全文（「Elevated」定義）仍待使用者取得。個案檔已在這台機器（archive.org 快照）；個案檔自帶統計區座標，不需要界圖。
+- 登革熱 KDE 家族（ERAKDE）：規劃與先導結果見 `dengue_ewarn/PLAN_erakde.md`（2026-10-13）。先導（74 區 × 2015 / 2023，tag `dengue_kde`）：流行城市裡尚未升級的區，KDE 在同假警報率下優於 TimesFM；TimesFM 與 kde_mix 的機率平均在兩層都最好（AUC 已於 2026-10-14 以平均秩重算）。第二階段（全台 274 鄉鎮 × 12 年，tag `dengue_kde_all`，§10.5）確認：TimesFM 與固定 2 km KDE 混合版的機率平均（`ensp_tfm_kde_mix_fix`）在四層中三層 AUC 最高、同假警報率下敏感度全面不輸現行，列為即時預警候選主模型；RVKDE 自適應帶寬一律較差。即時版只能用鄉鎮層級輸入（個案檔已下架，NIDSS 只有鄉鎮 × 日計數）：以鄉鎮歷史病例座標的加權平均點 + 2 km 核（`kde_mix_fix_town`）重跑全台回測，與個案層級的差異 AUC ≤ 0.01（§10.6，tag `dengue_kde_town`），可直接部署但要在站台說明。村里層級熱點回測（§11，2026-10-14，tag `village`）：事件 = 未來 14 天新增 ≥ 2 例，全部 7,780 村里，KDE AUC 0.97、0 例分層 0.95，每日前 30 名精確率 0.41；即時版需個案座標，目前只能回測。**AUC 修正（2026-10-14）**：`alerts.auc` 原本對同分不取平均秩，機率下限 0.02 造成大量同分而使 AUC 偏高（TimesFM 全台 asof_adj 0.894 → 正確 0.843）；敏感度、假警報、前置時間不受影響。PLAN_erakde §10 的 AUC 已更正；PLAN.md §12–14 與站台的 AUC 待 `dengue_all`（兩模式）與 `dengue`（74 區）重跑後重產報告更正。**2026-12-01 改接開放資料**（PLAN §15.5）：即時預警的資料來源由 NIDSS 網站爬取改為疾管署開放資料個案檔，範圍擴為全台 274 鄉鎮，完整度由同一檔案計算（不再需要 npz），KDE 改用個案座標（`ensp_tfm_kde_mix_fix`）；兩個來源在 2026-11-09 的資料與預測完全一致。第三階段已完成（2026-10-14，PLAN_erakde §12、PLAN §15）：`forecast_now.py` 的標示改依 TimesFM 與鄰近 KDE（`kde_mix_fix_town`）的機率平均，log 與站台保留兩個分量；幾何檔 `data/kde_geometry.csv` 進 git。待辦：集成版兩級門檻表、KDE 總量改縣市別。論文全文（「Elevated」定義）仍待使用者取得。個案檔已在這台機器（archive.org 快照）；個案檔自帶統計區座標，不需要界圖。
 
 - 新冠（`covid_forecast/PLAN.md` §13）：向疾管署確認流行閾值數值與流行期規則；每週首報快照累積後估回補係數；6 區與年齡層聯合回測；RESP SARS-CoV-2 與重症作過去共變數（資料自 2025 / 2024w34 起，context 太短尚未測）；舊定義重症（2023/3/20–2024/8/31）回溯；變異株資料結構化。
 
