@@ -6,10 +6,13 @@
     <string>com.drhao.forecast-teller.dengue-daily</string>
 
     <!-- 登革熱每日預警：daily_update.sh --push（pull → 下載開放資料個案檔 → forecast_now → build_site → commit + push，約 3 分鐘）。
-         安裝：cp dengue_ewarn/launchd/com.drhao.forecast-teller.dengue-daily.plist ~/Library/LaunchAgents/ &&
-               launchctl load ~/Library/LaunchAgents/com.drhao.forecast-teller.dengue-daily.plist
-         移除：launchctl unload ~/Library/LaunchAgents/com.drhao.forecast-teller.dengue-daily.plist
-         手動試跑：launchctl start com.drhao.forecast-teller.dengue-daily；log 在 ~/Library/Logs/forecast-teller-dengue-daily.log
+         跑在排程專用的 clone ~/forecast-teller-cron（不在 ~/Documents：macOS 隱私權保護不准 launchd 啟動的 shell 讀「文件」資料夾，
+         會出現 Operation not permitted）。建立：git clone https://github.com/drhao/forecast-teller.git ~/forecast-teller-cron，
+         再用 python3.11 -m venv .venv 並安裝與主 checkout 相同的套件（pip freeze）。這個 clone 不要手動改檔。
+         安裝：cp ~/forecast-teller-cron/dengue_ewarn/launchd/com.drhao.forecast-teller.dengue-daily.plist ~/Library/LaunchAgents/ &&
+               launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.drhao.forecast-teller.dengue-daily.plist
+         移除：launchctl bootout gui/$(id -u)/com.drhao.forecast-teller.dengue-daily
+         手動試跑：launchctl kickstart gui/$(id -u)/com.drhao.forecast-teller.dengue-daily；log 在 ~/Library/Logs/forecast-teller-dengue-daily.log
          機器睡眠時不會執行，醒來後 launchd 會補跑一次；要準時跑可加排程喚醒：sudo pmset repeat wake MTWRFSU 08:55:00。
          2026-12-03 起時間改 09:00（舊安裝為 08:30）。兩台都裝也安全：daily_update.sh 會先 pull，起點已發布就跳過。 -->
     <key>ProgramArguments</key>
@@ -20,7 +23,7 @@
     </array>
 
     <key>WorkingDirectory</key>
-    <string>/Users/drhao/Documents/GitHub/forecast-teller</string>
+    <string>/Users/drhao/forecast-teller-cron</string>
 
     <key>StartCalendarInterval</key>
     <dict>
