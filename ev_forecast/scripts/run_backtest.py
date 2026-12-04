@@ -7,6 +7,7 @@ EV covariates (school calendar, two-harmonic season, holidays).
   python scripts/run_backtest.py --suite baselines --target ev_oe ev_out
   python scripts/run_backtest.py --suite layer1 layer2 layer3 --target ev_out
   python scripts/run_backtest.py --suite core --target ev_oe
+  python scripts/run_backtest.py --suite rate --target ev_out_rate
 """
 import argparse, sys, time
 from pathlib import Path
@@ -60,6 +61,13 @@ def suite(name: str, target: str, H: int) -> list[Config]:
                 Config("tfm_mv_out_rods", targets=(target, "ev_out", "ev_rods"), **sh, **base),
                 Config("tfm_mv_out_rods_inp", targets=(target, "ev_out", "ev_rods", "ev_inp"), **sh, **base),
                 Config("tfm_mv_out_rods_inp_log1p", targets=(target, "ev_out", "ev_rods", "ev_inp"), log1p=True, **sh, **base)]
+    if name == "rate":  # open-data outpatient rate (per 1,000 visits): baselines, stats and the main TimesFM settings in one suite
+        return [Config("snaive", model="snaive", **base), Config("naive", model="naive", **base), Config("ma3", model="ma3", **base),
+                Config("ets", model="ets", **base), Config("theta", model="theta", **base),
+                Config("tfm_expanding", **base), Config("tfm_cov_school", covariates=("school",), **base),
+                Config("tfm_cov_hol", covariates=("holiday",), **base), Config("tfm_cov_school_hol", **sh, **base),
+                Config("tfm_cov_season2_school_hol", covariates=("season2", "school", "holiday"), **base),
+                Config("tfm_mv_rods", targets=(target, "ev_rods"), **sh, **base)]
     raise SystemExit(f"unknown suite {name}")
 
 

@@ -48,7 +48,8 @@ CONFIG_LABELS = {
 SEG_LABELS = {"post_covid": "COVID 後（2023–2025）", "pre_covid": "COVID 前（2018–2019）", "covid": "COVID 期（2020–2022）", "all": "全期（2018–2025）"}
 BASELINES = {"snaive", "naive", "ma3", "ets", "theta"}
 TAGS = {"ev_oe": ["baselines_ev_oe", "core_ev_oe", "stats_ev_oe"],
-        "ev_out": ["baselines_ev_out", "layer1_ev_out", "layer2_ev_out", "layer3_ev_out", "stats_ev_out"]}
+        "ev_out": ["baselines_ev_out", "layer1_ev_out", "layer2_ev_out", "layer3_ev_out", "stats_ev_out"],
+        "ev_out_rate": ["rate_ev_out_rate"]}
 # 疾管署新聞稿公布的「門急診就診人次」（首報值），用來校驗「門診 + RODS」合成指標
 OFFICIAL = {"201617": 11174, "202317": 10230, "202318": 11252, "202335": 12366, "202336": 12163, "202339": 12463, "202340": 12643,
             "202418": 16564, "202419": 17895, "202449": 22279, "202450": 17508, "202546": 11223, "202620": 5153, "202621": 5573,
@@ -251,8 +252,18 @@ def load_forecasts(target: str) -> pd.DataFrame:
 
 def build_backtest() -> dict:
     targets = {}
+    published = DATA / "backtest.json"
+    published = json.loads(published.read_text(encoding="utf-8"))["targets"] if published.exists() else {}
     for target in TAGS:
-        summ = load_summary(target); fc = load_forecasts(target); nd = IND[target]["decimals"]
+        try:
+            summ = load_summary(target); fc = load_forecasts(target)
+        except (FileNotFoundError, ValueError):   # this clone lacks the target's parquet: keep the published result
+            if target not in published:
+                raise
+            targets[target] = published[target]
+            print(f"backtest parquet missing for {target}; reusing the published result")
+            continue
+        nd = IND[target]["decimals"]
         segs = {}
         for seg in ["post_covid", "pre_covid", "covid", "all"]:
             sub = summ[(summ.segment == seg) & (summ.h <= 4)]
