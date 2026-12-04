@@ -230,7 +230,7 @@ def build_narrative(nat: pd.DataFrame, latest: dict, calib: dict) -> dict:
     cav.append("回測只涵蓋 2024–2026 三個夏季波與兩個冬春波（141 個起點），結論屬初步；每週預測均存檔並與實際值比對。本頁所有判讀由程式依規則自動產生。")
     # --- headline
     lvl = "高" if pct_rank >= 90 else ("偏高" if pct_rank >= 75 else ("中等" if pct_rank >= 40 else "低"))
-    stage = ("上升期" if rising >= 2 and wow >= 5 else ("下降期" if falling >= 2 and wow <= -5 else "高原期" if lvl in ("高", "偏高") else "低度活動"))
+    stage = ("上升期" if rising >= 2 and wow >= 5 else ("下降期" if falling >= 2 and wow <= -5 else "高原期" if lvl in ("高", "偏高") else "平穩期" if lvl == "中等" else "低度活動"))
     outlook = headline_outlook(sh, fc)
     period_part = "依暫行規則處於流行期" if st["in_period"] else "依暫行規則不在流行期"
     headline = (f"新冠疫情處於{stage}、活動度{lvl}：門急診 {fmt0(s_oe.iloc[-1])} 人次，較前一週 {wow:+.0f}%，{period_part}；"

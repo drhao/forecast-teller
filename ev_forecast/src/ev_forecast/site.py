@@ -222,7 +222,7 @@ def build_narrative(nat: pd.DataFrame, latest: dict, calib: dict) -> dict:
     cav.append("健保申報有回補，最近一週的觀測值日後可能上修；本頁所有判讀由程式依規則自動產生。")
     # --- headline
     lvl = "高" if pct_rank >= 90 else ("偏高" if pct_rank >= 75 else ("中等" if pct_rank >= 40 else "低"))
-    stage = ("上升期" if rising >= 2 and wow >= 5 else ("下降期" if falling >= 2 and wow <= -5 else "高原期" if lvl in ("高", "偏高") else "低度活動"))
+    stage = ("上升期" if rising >= 2 and wow >= 5 else ("下降期" if falling >= 2 and wow <= -5 else "高原期" if lvl in ("高", "偏高") else "平穩期" if lvl == "中等" else "低度活動"))
     outlook = headline_outlook(sh, fc)
     thr_part = (f"目前處於流行期第 {above} 週（閾值 {fmt0(thr)}）" if st["in_period"] else f"未達 {yr} 年流行閾值 {fmt0(thr)} 人次")
     headline = (f"腸病毒疫情處於{stage}、活動度{lvl}：門急診合計 {fmt0(s_oe.iloc[-1])} 人次，較前一週 {wow:+.0f}%，{thr_part}；"

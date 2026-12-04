@@ -316,7 +316,7 @@ def build_narrative(nat: pd.DataFrame, latest: dict) -> dict:
     rf = rods["forecast"]; probs = [prob_ge(f, thr) for f in rf]
     r_path = " → ".join(f"{f['median']:.1f}" for f in rf)
     fut.append(f"RODS 急診類流感%：中位數 {r_path}%；"
-               f"維持在流行閾值 {thr:g}% 以上的機率第 1 週{pct_txt(probs[0])}、第 4 週{pct_txt(probs[3])}。")
+               f"{'維持在' if s_rods.iloc[-1] >= thr else '達到'}流行閾值 {thr:g}% 以上的機率第 1 週{pct_txt(probs[0])}、第 4 週{pct_txt(probs[3])}。")
     if latest.get("threshold_outlook"):
         fut.append(latest["threshold_outlook"]["text"])
     # --- outlook: ER
@@ -358,7 +358,7 @@ def build_narrative(nat: pd.DataFrame, latest: dict) -> dict:
     if hol_days:   # level from the rate rank too: counts are depressed by the closed clinic days
         r_hist = rate.loc["201601":]; pct_rank = 100 * (r_hist < rate.iloc[-1]).mean()
         lvl = "高" if pct_rank >= 90 else ("偏高" if pct_rank >= 75 else ("中等" if pct_rank >= 40 else "低"))
-    stage = ("上升期" if t_rising >= 2 and t_wow >= 5 else ("下降期" if t_falling >= 2 and t_wow <= -5 else "高原期" if lvl in ("高", "偏高") else "低度活動"))
+    stage = ("上升期" if t_rising >= 2 and t_wow >= 5 else ("下降期" if t_falling >= 2 and t_wow <= -5 else "高原期" if lvl in ("高", "偏高") else "平穩期" if lvl == "中等" else "低度活動"))
     outlook = headline_outlook(sh, fc)
     trend_txt = (f"門診類流感就診率較前一週 {t_wow:+.0f}%（{hol_note}）" if hol_note else f"門診人次較前一週 {wow:+.0f}%")
     headline = (f"疫情處於{stage}、活動度{lvl}：{trend_txt}，RODS 急診類流感% {s_rods.iloc[-1]:.1f}%"
