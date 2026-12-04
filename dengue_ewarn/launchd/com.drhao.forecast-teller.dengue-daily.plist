@@ -13,8 +13,8 @@
                launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.drhao.forecast-teller.dengue-daily.plist
          移除：launchctl bootout gui/$(id -u)/com.drhao.forecast-teller.dengue-daily
          手動試跑：launchctl kickstart gui/$(id -u)/com.drhao.forecast-teller.dengue-daily；log 在 ~/Library/Logs/forecast-teller-dengue-daily.log
-         機器睡眠時不會執行，醒來後 launchd 會補跑一次；要準時跑可加排程喚醒：sudo pmset repeat wake MTWRFSU 08:55:00。
-         2026-12-03 起時間改 09:00（舊安裝為 08:30）。兩台都裝也安全：daily_update.sh 會先 pull，起點已發布就跳過。 -->
+         機器睡眠時不會執行，醒來後 launchd 會補跑一次；本機（Mac mini）已設排程喚醒：sudo pmset repeat wake MTWRFSU 08:55:00。
+         兩台都裝也安全：daily_update.sh 會先 pull，起點已發布就跳過。 -->
     <key>ProgramArguments</key>
     <array>
         <string>/bin/zsh</string>
@@ -25,13 +25,11 @@
     <key>WorkingDirectory</key>
     <string>/Users/drhao/forecast-teller-cron</string>
 
-    <key>StartCalendarInterval</key>
-    <dict>
-        <key>Hour</key>
-        <integer>9</integer>
-        <key>Minute</key>
-        <integer>0</integer>
-    </dict>
+    <!-- 每小時檢查一次（2026-12-04 起；原為每天 09:00，但 12-04 那次遇到機器睡眠而沒跑）。
+         daily_update.sh 先 pull，今天的起點已發布就跳過（只多一次條件式請求，約 10 秒），所以一天只會 commit 一次；
+         開放資料約 06:46 更新，第一個在那之後的整點就會發布。睡眠中錯過的檢查在醒來後補跑一次。 -->
+    <key>StartInterval</key>
+    <integer>3600</integer>
 
     <key>StandardOutPath</key>
     <string>/Users/drhao/Library/Logs/forecast-teller-dengue-daily.log</string>
