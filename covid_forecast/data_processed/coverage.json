@@ -1,30 +1,30 @@
 {
   "nhi": {
     "raw_first": "202127",
-    "raw_last": "202644",
+    "raw_last": "202647",
     "first_complete": "202127",
-    "last_complete": "202644",
+    "last_complete": "202647",
     "source": "開放資料 NHI_COVID-19.csv（門診、住院）"
   },
   "rods": {
     "raw_first": "202220",
-    "raw_last": "202644",
+    "raw_last": "202647",
     "first_complete": "202235",
-    "last_complete": "202643",
+    "last_complete": "202647",
     "gate": "rods_total",
     "source": "開放資料 RODS_COVID-19.csv"
   },
   "nidss": {
     "raw_first": "202127",
-    "raw_last": "202644",
+    "raw_last": "202647",
     "first_complete": "202128",
-    "last_complete": "202644",
+    "last_complete": "202647",
     "gate": "nhi",
     "source": "NIDSS 傳染病統計資料查詢系統 健保門急診（disease=11）"
   },
   "severe": {
     "raw_first": "202434",
-    "raw_last": "202645",
+    "raw_last": "202648",
     "first_complete": "202435",
     "last_complete": "202635",
     "lag_weeks": 3,
@@ -32,12 +32,12 @@
   },
   "rods_total": {
     "first": "202101",
-    "last": "202643",
+    "last": "202647",
     "source": "influenza panel data_processed/national_weekly.parquet (RODS_RS.csv)"
   },
   "resp": {
     "first": "202502",
-    "last": "202642",
+    "last": "202645",
     "source": "influenza panel (RESP_LAB.csv, SARS-CoV-2 positives)"
   },
   "primary": "covid_oe",
@@ -49,7 +49,7 @@
     "高屏區",
     "東區"
   ],
-  "n_weeks": 306,
+  "n_weeks": 309,
   "age_groups_nhi": [
     "0~2",
     "13~15",
