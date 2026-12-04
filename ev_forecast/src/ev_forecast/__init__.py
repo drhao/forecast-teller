@@ -15,7 +15,6 @@ DATA_DIR = ROOT / "data"
 PROCESSED_DIR = ROOT / "data_processed"
 OUTPUT_DIR = ROOT / "outputs"
 DOCS_DIR = REPO / "docs" / "ev"
-FLU_PROCESSED_DIR = REPO / "data_processed"     # influenza panel: RODS denominators live here
 
 if str(REPO / "src") not in sys.path:
     sys.path.insert(0, str(REPO / "src"))

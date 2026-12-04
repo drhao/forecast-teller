@@ -200,7 +200,7 @@
 |---|---|
 | 子專案骨架 | `ev_forecast/{data,data_processed,outputs,scripts,src/ev_forecast}`；`__init__.py` 把主專案 `src/` 加入路徑 |
 | 讀檔 `io.py` | `read_nhi_ev`、`read_rods_ev`：UTF-8-sig／cp950 自動判斷，`週` 整數或 `年週` 皆可，縣市名稱沿用主專案 COUNTY_FIX |
-| 面板 `panel.py` | 全國週指標 `ev_out`、`ev_out_total`、`ev_inp`、`ev_inp_total`、`ev_rods`、`rods_total`（來自主專案面板）、`ev_oe`、`ev_rods_pct`、`ev_out_per_1k`、`ev_thr`、`ev_in_period`；年齡層（健保 9 組、RODS 5 組）與縣市長表；`coverage.json` |
+| 面板 `panel.py` | 全國週指標 `ev_out`、`ev_out_total`、`ev_inp`、`ev_inp_total`、`ev_rods`、`ev_oe`、`ev_out_rate`（健保門診腸病毒就診率，每千門診人次；2026-12-04 取代需內部分母的 `ev_rods_pct`）、`ev_thr`、`ev_in_period`；年齡層（健保 9 組、RODS 5 組）與縣市長表；`coverage.json` |
 | 閾值與規則 `thresholds.py` | `data/thresholds.csv` → `threshold_for`、`epidemic_flags`（進入／脫離規則）、`periods` |
 | 共變數 `covariates.py` | `school_calendar`（暑假 7/1–8/29、寒假 1/21–max(2/10, 春節+6 天)、開學前兩週）、`season2`（52 與 26 週諧波）、`future_covariates(kinds=season/season2/school/cny/holiday)` |
 | 共用引擎修改 | `forecast_teller.backtest.run_config(..., panel=, covariate_fn=)`、`load_series(..., panel=)`：讓子專案帶自己的面板與共變數函式，主專案行為不變 |

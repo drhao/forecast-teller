@@ -10,7 +10,7 @@ import pandas as pd
 from forecast_teller.panel import detect_edges, drop_check
 from forecast_teller.weeks import yw_range
 
-from . import DATA_DIR, FLU_PROCESSED_DIR, PROCESSED_DIR
+from . import DATA_DIR, PROCESSED_DIR
 from .io import read_nhi_ev, read_rods_ev
 from .thresholds import epidemic_flags, threshold_series
 
@@ -20,20 +20,18 @@ LABELS = {
     "ev_oe": "全國腸病毒門急診就診人次（健保門診 + RODS 急診）",
     "ev_out": "全國腸病毒健保門診就診人次",
     "ev_rods": "RODS 急診腸病毒就診人次",
-    "ev_rods_pct": "RODS 急診腸病毒就診百分比（%）",
+    "ev_out_rate": "健保門診腸病毒就診率（每千門診人次）",
     "ev_inp": "全國腸病毒健保住院人次",
 }
 
 
-def _national(nhi: pd.DataFrame, rods: pd.DataFrame, rods_total: pd.Series | None) -> tuple[pd.DataFrame, dict]:
+def _national(nhi: pd.DataFrame, rods: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     g = nhi.groupby(["yw", "kind"])[["cases", "total"]].sum().unstack("kind")
     nat = pd.DataFrame(index=yw_range(min(g.index.min(), rods["yw"].min()), max(g.index.max(), rods["yw"].max())))
     for kind in g["cases"].columns:
         nat[f"ev_{kind}"] = g["cases"][kind]
         nat[f"ev_{kind}_total"] = g["total"][kind]
     nat["ev_rods"] = rods.groupby("yw")["cases"].sum()
-    if rods_total is not None:
-        nat["rods_total"] = rods_total.reindex(nat.index)
     cov = {}
     # NHI edges from the outpatient denominator; RODS edges from the count itself (ratio 0.5) and the denominator
     s = nat["ev_out_total"].dropna(); f, l = detect_edges(s, ratio=0.6)
@@ -44,9 +42,6 @@ def _national(nhi: pd.DataFrame, rods: pd.DataFrame, rods_total: pd.Series | Non
     cov["nhi"] = {"raw_first": str(s.index[0]), "raw_last": str(s.index[-1]), "first_complete": f, "last_complete": l, "drop_check": flag}
     r = nat["ev_rods"].dropna(); rf, rl = detect_edges(r, ratio=0.5)
     cov["rods"] = {"raw_first": str(r.index[0]), "raw_last": str(r.index[-1]), "first_complete": rf, "last_complete": rl}
-    if rods_total is not None:
-        d = nat["rods_total"].dropna()
-        cov["rods_total"] = {"first": str(d.index[0]), "last": str(d.index[-1]), "source": "influenza panel data_processed/national_weekly.parquet (RODS_RS.csv)"}
     yws = list(nat.index)
 
     def mask(cols, first, last):
@@ -58,9 +53,8 @@ def _national(nhi: pd.DataFrame, rods: pd.DataFrame, rods_total: pd.Series | Non
     mask(RODS_COLS, cov["rods"]["first_complete"], cov["rods"]["last_complete"])
     # derived indicators
     nat["ev_oe"] = nat["ev_out"] + nat["ev_rods"]                       # user decision: ER component = RODS counts
-    if "rods_total" in nat.columns:
-        nat["ev_rods_pct"] = 100 * nat["ev_rods"] / nat["rods_total"]
-    nat["ev_out_per_1k"] = 1000 * nat["ev_out"] / nat["ev_out_total"]
+    # open-data rate (numerator and denominator in the same file); replaces the RODS ER % whose denominator was internal
+    nat["ev_out_rate"] = 1000 * nat["ev_out"] / nat["ev_out_total"]
     nat["ev_thr"] = threshold_series(yws)
     fl = epidemic_flags(nat["ev_oe"])
     nat["ev_in_period"] = fl["in_period"].reindex(nat.index)
@@ -80,11 +74,7 @@ def build_all(nhi_path=None, rods_path=None, out: Path | None = None) -> pd.Data
     out = out or PROCESSED_DIR
     out.mkdir(parents=True, exist_ok=True)
     nhi, rods = read_nhi_ev(nhi_path), read_rods_ev(rods_path)
-    flu = FLU_PROCESSED_DIR / "national_weekly.parquet"
-    rods_total = pd.read_parquet(flu)["rods_total"] if flu.exists() else None
-    if rods_total is not None:
-        rods_total.index = rods_total.index.astype(str)
-    nat, cov = _national(nhi, rods, rods_total)
+    nat, cov = _national(nhi, rods)
     meta = DATA_DIR / "opendata_meta.json"   # written by scripts/refresh_data.sh (tcdc-opendata fetch)
     if meta.exists():
         cov["opendata"] = json.loads(meta.read_text(encoding="utf-8"))

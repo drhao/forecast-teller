@@ -12,11 +12,6 @@
     "first_complete": "200701",
     "last_complete": "202647"
   },
-  "rods_total": {
-    "first": "200901",
-    "last": "202647",
-    "source": "influenza panel data_processed/national_weekly.parquet (RODS_RS.csv)"
-  },
   "opendata": [
     {
       "dataset": "hi-outpatient-emergency-visit-enteroviral-infection",

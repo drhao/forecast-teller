@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 腸病毒每週更新：下載開放資料 → 面板 → 即時預測 → 記錄預測 → 評估歷次預測 → 重建 docs/ev/。
 # 用法：ev_forecast/scripts/weekly_update.sh [--push]（--push 只 add 明確路徑）
-# 開放資料以 tools/tcdc-opendata/tcdc.py 下載。急診腸病毒% 的分母（RODS 急診總人次）取自流感內部面板 data_processed/national_weekly.parquet，先跑流感的 weekly_update.sh。
+# 只用開放資料（tools/tcdc-opendata/tcdc.py 下載），任一 clone 可跑；假日與停班停課取自主專案 data/tw_holiday.csv、data/closures.csv。
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=../.venv/bin/python
@@ -9,7 +9,7 @@ export PYTHONWARNINGS=ignore
 scripts/refresh_data.sh
 $PY scripts/build_panel.py | head -3
 $PY scripts/forecast_now.py --joint ev_oe ev_out ev_rods --covariates school holiday | grep -v HF_TOKEN
-$PY scripts/forecast_now.py --targets ev_rods_pct --covariates school holiday | grep -v HF_TOKEN
+$PY scripts/forecast_now.py --targets ev_out_rate --covariates school holiday | grep -v HF_TOKEN
 $PY ../scripts/log_forecast.py --project ev_forecast
 $PY ../scripts/evaluate_forecasts.py --project ev_forecast --quiet
 $PY scripts/build_site.py

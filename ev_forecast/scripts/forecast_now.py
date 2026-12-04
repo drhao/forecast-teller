@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Live enterovirus forecast from the latest complete week.
 
-  python scripts/forecast_now.py --targets ev_oe ev_out ev_rods ev_rods_pct --covariates school holiday
+  python scripts/forecast_now.py --targets ev_oe ev_out ev_rods ev_out_rate --covariates school holiday
   python scripts/forecast_now.py --joint ev_oe ev_out ev_rods --covariates school holiday
 """
 import argparse, sys
@@ -21,7 +21,7 @@ from forecast_teller.report import plot_latest_forecast  # noqa: E402
 from forecast_teller.weeks import next_weeks, week_start  # noqa: E402
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--targets", nargs="+", default=["ev_oe", "ev_out", "ev_rods", "ev_rods_pct"])
+ap.add_argument("--targets", nargs="+", default=["ev_oe", "ev_out", "ev_rods", "ev_out_rate"])
 ap.add_argument("--joint", nargs="*", default=None)
 ap.add_argument("--horizon", type=int, default=4)
 ap.add_argument("--covariates", nargs="*", default=["school", "holiday"])

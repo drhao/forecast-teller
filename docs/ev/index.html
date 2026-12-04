@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const main = inds.find(i => i.key === 'ev_oe');
   document.getElementById('origin-title').textContent = `（起點 ${main.origin_yw}，${main.origin_date} 當週）`;
   document.getElementById('meta-strip').innerHTML =
-    `<span>資料截止（完整週）：<b>健保門診 ${meta.coverage.nhi.last_complete}</b> · RODS 急診 ${meta.coverage.rods.last_complete} · RODS 分母 ${meta.coverage.rods_total.last}</span><span>流行閾值：<b>${Object.entries(meta.thresholds_by_year).slice(-1).map(([y, v]) => y + ' 年 ' + fmt(v) + ' 人次')[0]}</b>（${latest.status.in_period ? '目前處於流行期' : '目前未進入流行期'}）</span>` +
+    `<span>資料截止（完整週）：<b>健保門診 ${meta.coverage.nhi.last_complete}</b> · RODS 急診 ${meta.coverage.rods.last_complete}</span><span>流行閾值：<b>${Object.entries(meta.thresholds_by_year).slice(-1).map(([y, v]) => y + ' 年 ' + fmt(v) + ' 人次')[0]}</b>（${latest.status.in_period ? '目前處於流行期' : '目前未進入流行期'}）</span>` +
     `<span>模型：<b>${meta.model.name}</b>（${meta.model.checkpoint}）</span><span>產生時間：<b>${meta.generated_at.replace('T', ' ').slice(0, 16)}</b></span>`;
 
   // narrative brief (rule-generated in scripts/build_site.py)
@@ -104,7 +104,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const tbl = document.getElementById('forecast-table');
   tbl.innerHTML = `<thead><tr><th>指標</th><th>起點週</th><th>目標週</th><th>週起始日</th><th class="num">h</th><th class="num">中位數</th><th class="num">q10</th><th class="num">q20</th><th class="num">q80</th><th class="num">q90</th><th class="num">實際</th></tr></thead><tbody>` +
     inds.flatMap(ind => ind.forecast.map(f => `<tr>${ind.key === 'ev_oe' ? '<td><b>' + ind.short + '</b></td>' : '<td>' + ind.short + '</td>'}<td>${ind.origin_yw}</td><td>${f.yw}${f.cny ? ' <span class="badge cny">春節</span>' : ''}</td><td>${f.date}</td><td class="num">${f.h}</td><td class="num"><b>${fmt(f.median, ind.decimals)}</b></td><td class="num">${fmt(f.q10, ind.decimals)}</td><td class="num">${fmt(f.q20, ind.decimals)}</td><td class="num">${fmt(f.q80, ind.decimals)}</td><td class="num">${fmt(f.q90, ind.decimals)}</td><td class="num">${f.observed != null ? fmt(f.observed, ind.decimals) : '—'}</td></tr>`)).join('') + '</tbody>';
-  document.getElementById('footer').textContent = `資料：疾病管制署資料開放平台（健保門診腸病毒、RODS 急診腸病毒）、RODS_RS.csv（急診總人次）。模型：${meta.model.checkpoint}，授權 ${meta.model.license}。圖表依《疫情資料視覺化指引》v1.1。產生時間 ${meta.generated_at}。`;
+  document.getElementById('footer').textContent = `資料：疾病管制署資料開放平台（健保門診腸病毒、RODS 急診腸病毒）。模型：${meta.model.checkpoint}，授權 ${meta.model.license}。圖表依《疫情資料視覺化指引》v1.1。產生時間 ${meta.generated_at}。`;
 });
 </script>
 </body></html>

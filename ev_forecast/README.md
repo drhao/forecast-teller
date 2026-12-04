@@ -34,11 +34,11 @@ ev_forecast/
 ```bash
 cd ev_forecast
 scripts/refresh_data.sh                              # 下載開放資料（tools/tcdc-opendata/tcdc.py，條件式下載）
-../.venv/bin/python scripts/build_panel.py           # 週資料面板（需要主專案 data_processed/national_weekly.parquet 提供 RODS 分母）
+../.venv/bin/python scripts/build_panel.py           # 週資料面板（只用開放資料）
 ../.venv/bin/python scripts/run_backtest.py --suite baselines core stats --target ev_oe
 ../.venv/bin/python scripts/run_backtest.py --suite baselines layer1 layer2 layer3 stats --target ev_out
 ../.venv/bin/python scripts/forecast_now.py --joint ev_oe ev_out ev_rods --covariates school holiday
-../.venv/bin/python scripts/forecast_now.py --targets ev_rods_pct --covariates school holiday
+../.venv/bin/python scripts/forecast_now.py --targets ev_out_rate --covariates school holiday
 ../.venv/bin/python scripts/build_site.py
 ```
 
@@ -50,4 +50,3 @@ scripts/refresh_data.sh                              # 下載開放資料（tool
 |---|---|---|
 | `NHI_EnteroviralInfection.csv` | https://data.cdc.gov.tw/dataset/hi-outpatient-emergency-visit-enteroviral-infection | 週 × 門診/住院 × 9 年齡層 × 22 縣市，2016w01 起 |
 | `RODS_EnteroviralInfection.csv` | https://data.cdc.gov.tw/dataset/rods-enteroviral-infection | 週 × 5 年齡層 × 22 縣市，2007w01 起（無分母） |
-| 主專案 `data_processed/national_weekly.parquet` 的 `rods_total` | `data/RODS_RS.csv` | RODS 急診總人次（急診腸病毒%的分母） |
