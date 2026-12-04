@@ -43,10 +43,11 @@ cd covid_forecast
 scripts/refresh_data.sh                                   # 開放資料三檔：健保門診、RODS、新冠併發重症（tools/tcdc-opendata/tcdc.py）
 ../.venv/bin/python scripts/fetch_nidss_visits.py         # NIDSS 門急診：全國 + 6 區 × 9 年齡層（約 40 秒）
 ../.venv/bin/python scripts/fetch_severe.py               # 由開放資料彙整新冠併發重症週數（2026-12-04 前取自 NIDSS 網站）
-../.venv/bin/python scripts/build_panel.py                # 面板（需要主專案 data_processed/national_weekly.parquet 提供 rods_total、RESP_LAB）
+../.venv/bin/python scripts/build_panel.py                # 面板（RESP_LAB 取自主專案 data_processed/national_weekly.parquet，選用）
 ../.venv/bin/python scripts/run_backtest.py --suite baselines stats layer1 layer2 layer3 core --target covid_oe
 ../.venv/bin/python scripts/run_backtest.py --suite baselines stats core --target covid_oe_alt covid_out
-../.venv/bin/python scripts/forecast_now.py --targets covid_oe covid_rods_pct covid_inp covid_oe_alt --covariates cny holiday   # 主指標單變量（回測最佳）
+../.venv/bin/python scripts/run_backtest.py --suite rate --target covid_out_rate
+../.venv/bin/python scripts/forecast_now.py --targets covid_oe covid_out_rate covid_inp covid_oe_alt --covariates cny holiday   # 主指標單變量（回測最佳）
 ../.venv/bin/python scripts/forecast_now.py --joint covid_out covid_rods --covariates cny holiday                            # 門診 + RODS 聯合
 ../.venv/bin/python scripts/build_site.py
 ```
@@ -61,5 +62,5 @@ scripts/refresh_data.sh                                   # 開放資料三檔�
 | `NHI_COVID-19.csv` | https://data.cdc.gov.tw/dataset/hi-visit-covid-19 | 週 × 門診/住院 × 9 年齡層 × 22 縣市，2021w27 起 |
 | `RODS_COVID-19.csv` | https://data.cdc.gov.tw/dataset/rods-covid-19 | 週 × 5 年齡層 × 22 縣市，2022w20 起（無分母） |
 | `severe_weekly.csv` | https://nidss.cdc.gov.tw/nndss/disease?id=19SC | 新冠併發重症週確定病例數（發病週），2024w34 起 |
-| 主專案 `data_processed/national_weekly.parquet` | `data/RODS_RS.csv`、`data/RESP_LAB.csv` | RODS 急診總人次（分母）、RESP_LAB SARS-CoV-2 陽性數 |
+| 主專案 `data_processed/national_weekly.parquet` | `data/RESP_LAB.csv` | RESP_LAB SARS-CoV-2 陽性數（選用） |
 | `variants.csv` | 疾管署新聞稿（人工填） | 主流變異株，只用於敘事 |

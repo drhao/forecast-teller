@@ -11,7 +11,7 @@
     "raw_last": "202647",
     "first_complete": "202235",
     "last_complete": "202647",
-    "gate": "rods_total",
+    "gate": "nhi",
     "source": "開放資料 RODS_COVID-19.csv"
   },
   "nidss": {
@@ -28,12 +28,7 @@
     "first_complete": "202435",
     "last_complete": "202635",
     "lag_weeks": 3,
-    "source": "NIDSS 新冠併發重症（發病週；2024/9/1 新病例定義）"
-  },
-  "rods_total": {
-    "first": "202101",
-    "last": "202647",
-    "source": "influenza panel data_processed/national_weekly.parquet (RODS_RS.csv)"
+    "source": "開放資料 aagstable-weekly-19sc 新冠併發重症（發病週；2024/9/1 新病例定義）"
   },
   "resp": {
     "first": "202502",

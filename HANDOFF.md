@@ -39,7 +39,7 @@ launchctl list | grep forecast-teller; tail -3 ~/Library/Logs/forecast-teller-de
 | 流感主線 | 根目錄（`src/`、`scripts/`、`docs/`） | 以 TimesFM 3.0 零樣本預測全國類流感門診、急診、RODS 急診類流感%、重症；2016–2025 回測；每週預測 dashboard、回測 dashboard、一頁報告、投影片 | 完成並上線（2026-09-17 起） | https://drhao.github.io/forecast-teller/ 、`/backtest.html`、`/report.html` |
 | 登革熱預警 | `dengue_ewarn/` | CHG 情境一驗證：台南、高雄 74 鄉鎮每日病例的 7 日累計分布預測 → 14 天內突破 EWARN 閾值的機率、前置時間、假警報、機率校準、兩級門檻工作量 | 第一版 2026-09-17 上線；第二版（事件定義統一、面板 2008 起、74 區 × 9 年）與第三版（全台 274 鄉鎮 × 12 年、區域 × 事件型態分層）2026-10-01 完成並合併回 `main`，站台以第三版為主；**2026-10-11 起每日即時預警**（NIDSS 網站快照 → asof_adj → 14 天突破機率，`daily_update.sh`） | https://drhao.github.io/forecast-teller/dengue/ |
 | 腸病毒預測 | `ev_forecast/` | 開放資料（健保門診 + RODS 急診）的腸病毒每週預測與回測，流行閾值依年設定 | 完成並上線（2026-09-19） | https://drhao.github.io/forecast-teller/ev/ 、`/ev/backtest.html`、`/ev/report.html` |
-| 新冠預測 | `covid_forecast/` | NIDSS 健保門急診（疾管署新聞稿指標）+ 開放資料門診/住院/RODS + NIDSS 重症的新冠每週預測與 2024–2026 回測；流行閾值待確認，暫行規則標示流行期 | 2026-10-13 建立並上線 | https://drhao.github.io/forecast-teller/covid/ 、`/covid/backtest.html`、`/covid/report.html` |
+| 新冠預測 | `covid_forecast/` | NIDSS 健保門急診（疾管署新聞稿指標）+ 開放資料門診/住院/RODS/重症的新冠每週預測與 2024–2026 回測；流行閾值待確認，暫行規則標示流行期 | 2026-10-13 建立並上線 | https://drhao.github.io/forecast-teller/covid/ 、`/covid/backtest.html`、`/covid/report.html` |
 
 - GitHub：公開 repo `drhao/forecast-teller`，GitHub Pages 來源 `main` 分支的 `/docs`，push 後約 1–2 分鐘自動部署。
 - 模型：`timesfm` 3.0.2，checkpoint `google/timesfm-3.0-pytorch`（330M 參數，9 個分位數 0.1–0.9），MLX 後端。**權重授權為非商業、非生產用途**；若要正式部署需改 TimesFM 2.5（Apache-2.0）或另談授權。
@@ -126,7 +126,7 @@ forecast-teller/
 
 ### 4.2 腸病毒（`ev_forecast/`）
 
-- 健保開放資料檔只有門診與住院、沒有急診；RODS 檔只有人次、沒有分母（分母借用流感面板的 `rods_total`）。`週` 欄是整數，讀檔器會自動轉成 `YYYYWW` 並判斷 UTF-8-sig / cp950。
+- 健保開放資料檔只有門診與住院、沒有急診；RODS 檔只有人次、沒有分母；2026-12-04 起不再借流感面板的 `rods_total` 算急診%，改用健保門診就診率 `ev_out_rate`（每千門診人次，分母為健保門診總就診人次）。`週` 欄是整數，讀檔器會自動轉成 `YYYYWW` 並判斷 UTF-8-sig / cp950。
 - 門急診合計 `ev_oe = ev_out + ev_rods`（急診暫以 RODS 代替，使用者 2026-09-19 決定），與新聞稿公布值差距在一成以內（早年偏低、2024 後偏高）。取得健保急診檔後要替換並重跑 `core` suite。
 - 流行閾值每年由疾管署手動設定，記錄在 `ev_forecast/data/thresholds.csv`（2016–2025 為 11,000，其中 2017–2022 為推定；2026 為 12,000），**每年要手動更新**。流行期規則暫定「單週達閾值即進入、連續 2 週低於即脫離」（`thresholds.RULE_TEXT`）。
 - 腸病毒一年兩波、波形逐年不同，季節性 naive 幾乎無用（WIS 約 naive 的 4 倍）；學校行事曆（暑假 7/1–8/29、寒假、開學前兩週）是腸病毒專屬的已知未來共變數。
@@ -265,6 +265,7 @@ forecast-teller/
 | 2026-10-19 | 網站改以疾病分類（總覽 + 類流感 / 新冠 / 腸病毒 / 登革熱，各有預測或預警、回測、報告、方法）；類流感搬到 `/flu/`；登革熱拆成預警、驗證報告、方法三頁；不留舊網址轉址頁 |
 | 2026-12-04 | 腸病毒的「急診腸病毒%」（分母為內部 RODS_RS.csv）改為開放資料的「健保門診腸病毒就診率」（每千門診人次，`ev_out_rate`），腸病毒只用開放資料、任一 clone 可跑；ev_rods_pct 從未回測；新指標以 `run_backtest.py --suite rate --target ev_out_rate` 回測（415 起點），COVID 後最佳為每週流程使用的學校行事曆 + 假日（WIS 為 naive 的 0.89）；forecast_log 保留舊列。`build_site` 改為逐目標沿用已發布的回測結果（本機缺該目標 parquet 時） |
 | 2026-12-04 | 新冠也改用 tcdc-opendata 下載開放資料（健保門診、RODS）；重症改由開放資料 `aagstable-weekly-19sc` 彙整（與 NIDSS 逐週相同）。主指標 NIDSS 門急診（含健保急診）開放資料沒有，仍抓 NIDSS 網站；急診新冠% 的分母與 RESP_LAB 仍取自流感面板 |
+| 2026-12-04 | 新冠的「急診新冠%」（分母為內部 RODS_RS.csv 的急診總人次）改為開放資料的「健保門診新冠就診率」（每千門診人次，`covid_out_rate`）；RODS 完整週改以健保門診的完整週判定。新冠只剩 RESP_LAB（敘事用，可缺）取自流感面板，任一 clone 可跑。新指標以 `run_backtest.py --suite rate --target covid_out_rate` 回測（起點 202401–202643，149 個）：全期最佳 TimesFM + 假日（WIS 為 naive 的 0.66），每週流程用的 + 春節 + 假日為 0.66、ETS 0.96；80% 涵蓋率 0.89。forecast_log 保留舊列 |
 | 2026-12-04 | 腸病毒改用 tcdc-opendata skill（https://github.com/drhao/tcdc-openchan）的下載腳本接開放資料；腳本以未修改副本放在 `tools/tcdc-opendata/`（附授權條款與版本），skill 更新時一併同步 |
 | 2026-10-27 | 健保等來源的最新週若驟降：有假日或已知停班停課 → 保留；沒有已知原因 → 暫停使用並查原因（資料傳輸等），不以「等滿幾天」處理；颱風停班停課日記於 `data/closures.csv` 並計入假日天數共變數 |
 
@@ -291,9 +292,9 @@ forecast-teller/
 4. 預測評估：`python scripts/evaluate_forecasts.py`（或 `--since 202636`）看歷次即時預測的 MAPE、涵蓋率、WIS。注意 forecast_log 裡起點 202603–202607 的列來自 2026-09-17 初始 commit 用舊資料擷取跑的預測（不是當週即時做的），而且 202607 是春節週，解讀時要分開看；真正的即時預測從起點 202636 起。
 5. 若要同步更新投影片：`python scripts/make_slide_charts.py && python scripts/build_deck.py`。
 
-**兩個 clone 的注意事項（2026-10-09）**：內部檔不在 git，哪台放了新檔就在哪台跑流感更新；另一台 `git pull` 後 `data_processed/coverage.json`、`national_weekly.csv` 會是新的，但本機 `data/*.csv` 與 `data_processed/*.parquet` 仍是舊的，**不要在那台重建流感面板**（會把 coverage 倒退）。腸病毒可以在任一台跑（開放資料自動下載），但 `ev_rods_pct` 的分母來自本機流感 parquet，會停在本機面板的最後完整週。
+**兩個 clone 的注意事項（2026-10-09）**：內部檔不在 git，哪台放了新檔就在哪台跑流感更新；另一台 `git pull` 後 `data_processed/coverage.json`、`national_weekly.csv` 會是新的，但本機 `data/*.csv` 與 `data_processed/*.parquet` 仍是舊的，**不要在那台重建流感面板**（會把 coverage 倒退）。腸病毒與新冠可以在任一台跑（開放資料自動下載；2026-12-04 起兩者都不再用流感面板的 RODS 分母）。新冠只剩 RESP_LAB 的 SARS-CoV-2 欄位取自本機流感 parquet，只用於敘事，缺了也能跑。
 
-**腸病毒（開放資料）**：先跑完流感的更新（面板提供 `rods_total`），再 `ev_forecast/scripts/weekly_update.sh --push`（自行下載、面板、預測、`log_forecast.py --project ev_forecast`、`evaluate_forecasts.py --project ev_forecast`、站台、commit `docs/ev` 與 `ev_forecast/{data_processed/coverage.json, data_processed/national_weekly.csv, outputs/latest, outputs/forecast_log}`）。每年初確認 `thresholds.csv` 是否要加新年度的閾值。
+**腸病毒（開放資料）**：`ev_forecast/scripts/weekly_update.sh --push`（自行下載、面板、預測、`log_forecast.py --project ev_forecast`、`evaluate_forecasts.py --project ev_forecast`、站台、commit `docs/ev` 與 `ev_forecast/{data_processed/coverage.json, data_processed/national_weekly.csv, outputs/latest, outputs/forecast_log}`）。每年初確認 `thresholds.csv` 是否要加新年度的閾值。
 
 **登革熱（每日）**：`dengue_ewarn/scripts/daily_update.sh --push`（下載疾管署開放資料個案檔（條件式請求，約 18 MB；2026-12-01 前為 NIDSS 網站 108 鄉鎮約 13 分鐘）→ 全台 274 鄉鎮 → `forecast_now.py`（TimesFM + 鄰近 KDE 集成） → `build_site.py` → commit `docs/dengue/{latest.json,index.html}`、`dengue_ewarn/data/opendata_{meta.json,history.csv}`、`outputs/latest/dengue_{alerts,village_hotspots}.csv`、`outputs/forecast_log/dengue_{forecast,village}_log.csv`）。資料來自網站，任一 clone 可跑；launchd 排程 `dengue_ewarn/launchd/com.drhao.forecast-teller.dengue-daily.plist`（本機每天 08:30）。資料定義（衛生局收到日 = 通報日、依居住地、發病日序列作 as-of 快照、感染地規則無法套用的原因）見 `dengue_ewarn/PLAN.md` §15.1。
 

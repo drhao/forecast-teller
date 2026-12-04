@@ -2,11 +2,11 @@
 
 Sources merged into one yw-indexed table:
   open data NHI  → covid_out, covid_out_total, covid_inp, covid_inp_total (2021w27–)
-  open data RODS → covid_rods (2022w20–); denominator rods_total from the influenza panel
+  open data RODS → covid_rods (2022w20–; no denominator in the open data)
   NIDSS pull     → covid_oe (門診 + 急診, the CDC press-release indicator), covid_out_nidss, covid_er_est
-  NIDSS severe   → covid_severe (發病週, 新冠併發重症 2024w34–; lag 3 weeks)
+  open data 19SC → covid_severe (發病週, 新冠併發重症 2024w34–; lag 3 weeks; scripts/fetch_severe.py)
   influenza panel→ resp_covid, resp_pos_pct, resp_total_pos (RESP_LAB SARS-CoV-2, 2025–)
-Derived: covid_oe_alt = covid_out + covid_rods (press-release-like composite), covid_rods_pct, covid_out_per_1k,
+Derived: covid_oe_alt = covid_out + covid_rods (press-release-like composite), covid_out_rate (per 1,000 outpatient visits),
 provisional epidemic flags (covid_in_period, covid_level).
 """
 from __future__ import annotations
@@ -28,7 +28,7 @@ LABELS = {
     "covid_oe": "全國新冠門急診就診人次（健保門診 + 急診，NIDSS）",
     "covid_out": "全國新冠健保門診就診人次（開放資料）",
     "covid_rods": "RODS 急診新冠就診人次",
-    "covid_rods_pct": "RODS 急診新冠就診百分比（%）",
+    "covid_out_rate": "健保門診新冠就診率（每千門診人次）",
     "covid_inp": "全國新冠健保住院人次",
     "covid_oe_alt": "全國新冠門急診合成指標（開放資料門診 + RODS 急診）",
     "covid_severe": "新冠併發重症週病例數（發病週）",
@@ -82,7 +82,7 @@ def _national(nhi, rods, nid, sev, flu: pd.DataFrame | None, asof=None) -> tuple
     if len(sev):
         nat["covid_severe"] = sev.reindex(nat.index)
     if flu is not None:
-        for c in ["rods_total", "resp_covid", "resp_pos_pct", "resp_total_pos"]:
+        for c in ["resp_covid", "resp_pos_pct", "resp_total_pos"]:
             if c in flu.columns:
                 nat[c] = flu[c].reindex(nat.index)
     cov = {}
@@ -98,12 +98,11 @@ def _national(nhi, rods, nid, sev, flu: pd.DataFrame | None, asof=None) -> tuple
     cov["nhi"] = {"raw_first": rf, "raw_last": rl, "first_complete": f, "last_complete": l, "source": "開放資料 NHI_COVID-19.csv（門診、住院）"}
     mask(NHI_COLS, f, l)
     # Counts fall by 20–40% a week in the tail of a wave, so the ratio test on the count itself would mark complete
-    # weeks as partial. Gate the count sources by the completeness of their denominators instead: RODS by the
-    # influenza panel's rods_total (same RODS feed), NIDSS by the NHI open-data total visits (same NHI claims).
+    # weeks as partial. Gate the count sources by the NHI open-data total visits instead: NIDSS (same NHI claims) and
+    # RODS (the open-data RODS file has no denominator; it is published with the NHI file and ends on the same week).
     rf, rl, f, l = _edges(nat["covid_rods"], None, asof)
-    if "rods_total" in nat.columns:
-        l = min(l, str(nat["rods_total"].dropna().index[-1]))
-    cov["rods"] = {"raw_first": rf, "raw_last": rl, "first_complete": f, "last_complete": l, "gate": "rods_total", "source": "開放資料 RODS_COVID-19.csv"}
+    l = min(l, cov["nhi"]["last_complete"])
+    cov["rods"] = {"raw_first": rf, "raw_last": rl, "first_complete": f, "last_complete": l, "gate": "nhi", "source": "開放資料 RODS_COVID-19.csv"}
     mask(["covid_rods"], f, l)
     if "covid_oe" in nat.columns and nat["covid_oe"].notna().any():
         rf, rl, f, l = _edges(nat["covid_oe"], None, asof)
@@ -117,11 +116,8 @@ def _national(nhi, rods, nid, sev, flu: pd.DataFrame | None, asof=None) -> tuple
         rf, rl, f, l = _edges(nat["covid_severe"], 0.5, asof)
         li = list(nat.index).index(l) - LAG["severe"]
         l = str(nat.index[li])
-        cov["severe"] = {"raw_first": rf, "raw_last": rl, "first_complete": f, "last_complete": l, "lag_weeks": LAG["severe"], "source": "NIDSS 新冠併發重症（發病週；2024/9/1 新病例定義）"}
+        cov["severe"] = {"raw_first": rf, "raw_last": rl, "first_complete": f, "last_complete": l, "lag_weeks": LAG["severe"], "source": "開放資料 aagstable-weekly-19sc 新冠併發重症（發病週；2024/9/1 新病例定義）"}
         mask(["covid_severe"], f, l)
-    if "rods_total" in nat.columns:
-        d = nat["rods_total"].dropna()
-        cov["rods_total"] = {"first": str(d.index[0]), "last": str(d.index[-1]), "source": "influenza panel data_processed/national_weekly.parquet (RODS_RS.csv)"}
     if "resp_covid" in nat.columns and nat["resp_covid"].notna().any():
         d = nat["resp_covid"].dropna()
         cov["resp"] = {"first": str(d.index[0]), "last": str(d.index[-1]), "source": "influenza panel (RESP_LAB.csv, SARS-CoV-2 positives)"}
@@ -129,9 +125,8 @@ def _national(nhi, rods, nid, sev, flu: pd.DataFrame | None, asof=None) -> tuple
     nat["covid_oe_alt"] = nat["covid_out"] + nat["covid_rods"]
     if "covid_oe" in nat.columns:
         nat["covid_er_est"] = nat["covid_oe"] - nat["covid_out_nidss"]
-    if "rods_total" in nat.columns:
-        nat["covid_rods_pct"] = 100 * nat["covid_rods"] / nat["rods_total"]
-    nat["covid_out_per_1k"] = 1000 * nat["covid_out"] / nat["covid_out_total"]
+    # open-data rate (numerator and denominator in the same file); replaces the RODS ER % whose denominator was internal
+    nat["covid_out_rate"] = 1000 * nat["covid_out"] / nat["covid_out_total"]
     primary = "covid_oe" if "covid_oe" in nat.columns and nat["covid_oe"].notna().sum() > 10 else "covid_oe_alt"
     fl = epidemic_flags(nat[primary])
     nat["covid_in_period"] = fl["in_period"].reindex(nat.index)

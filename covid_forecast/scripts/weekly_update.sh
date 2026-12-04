@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 新冠每週更新：下載開放資料（健保門診、RODS、重症；tools/tcdc-opendata/tcdc.py）→ 抓 NIDSS 門急診 → 彙整重症 → 面板 → 即時預測 → 記錄預測 → 評估歷次預測 → 重建 docs/covid/。
 # 用法：covid_forecast/scripts/weekly_update.sh [--push]（--push 只 add 明確路徑）
-# 前提：主專案面板 data_processed/national_weekly.parquet 已更新（提供 rods_total 與 RESP_LAB），先跑流感的 weekly_update.sh。
+# RESP_LAB 的 SARS-CoV-2 陽性數取自主專案面板 data_processed/national_weekly.parquet（沒有也能跑，只少病原體組成那一句）；先跑流感的 weekly_update.sh 可取得最新值。
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=../.venv/bin/python
@@ -10,7 +10,7 @@ scripts/refresh_data.sh
 $PY scripts/fetch_nidss_visits.py | tail -2
 $PY scripts/fetch_severe.py | tail -1
 $PY scripts/build_panel.py | head -2
-$PY scripts/forecast_now.py --targets covid_oe covid_rods_pct covid_inp covid_oe_alt --covariates cny holiday | grep -v HF_TOKEN
+$PY scripts/forecast_now.py --targets covid_oe covid_out_rate covid_inp covid_oe_alt --covariates cny holiday | grep -v HF_TOKEN
 $PY scripts/forecast_now.py --joint covid_out covid_rods --covariates cny holiday | grep -v HF_TOKEN
 $PY ../scripts/log_forecast.py --project covid_forecast
 $PY ../scripts/evaluate_forecasts.py --project covid_forecast --quiet

@@ -38,7 +38,7 @@
 | 資料集 | 下載網址 | 欄位 | 粒度／範圍 | 檢視結果（2026-10-13） |
 |---|---|---|---|---|
 | 健保門診及住院就診人次統計－COVID-19（`hi-visit-covid-19`） | https://od.cdc.gov.tw/eic/NHI_COVID-19.csv （4.1 MB） | 年、週、就診類別、年齡別、縣市、COVID-19健保就診人次、健保就診總人次、縣市別代碼 | 週 × **門診、住院** × 9 年齡層（0~2、3~6、7~12、13~15、16~18、19~24、25~64、65+、不詳）× 22 縣市；2021w27–2026w40，93,072 列 | 格式與腸病毒開放資料完全相同（`ev_forecast.io` 可直接複用，年齡別以 `~` 分隔）；**沒有急診**；最新週 202640（10/4–10/10）在 10/13 已有值，首報／回補幅度待每週快照估計 |
-| 急診傳染病監測統計－COVID-19（`rods-covid-19`） | https://od.cdc.gov.tw/eic/RODS_COVID-19.csv （0.5 MB） | 年、週、年齡別、縣市、COVID-19急診就診人次、縣市別代碼 | 週 × 5 年齡層（0~6、7~12、13~18、19~64、65+）× 22 縣市；2022w20–2026w40 | **沒有急診總人次分母**（分母沿用主線 `RODS_RS.csv` 的急診總人次）；年齡分組與健保檔不同 |
+| 急診傳染病監測統計－COVID-19（`rods-covid-19`） | https://od.cdc.gov.tw/eic/RODS_COVID-19.csv （0.5 MB） | 年、週、年齡別、縣市、COVID-19急診就診人次、縣市別代碼 | 週 × 5 年齡層（0~6、7~12、13~18、19~64、65+）× 22 縣市；2022w20–2026w40 | **沒有急診總人次分母**（原借主線 `RODS_RS.csv` 的急診總人次算急診%；2026-12-04 起改用健保門診就診率 `covid_out_rate`，不再需要）；年齡分組與健保檔不同 |
 
 ### 2.2 NIDSS 傳染病統計資料查詢系統（網頁抓取；repo 已有程式）
 
@@ -53,7 +53,7 @@
 | 欄位 | 來源 | 用途 |
 |---|---|---|
 | `resp_covid`、`resp_pos_pct`、`resp_total_pos` | `data/RESP_LAB.csv`（社區合約實驗室多重 PCR，2025w01 起，每週約 250 件） | SARS-CoV-2 陽性數與占比：敘事；僅過去共變數實驗（流感的經驗是無增益） |
-| `rods_total` | `data/RODS_RS.csv` | RODS 急診新冠就診百分比的分母 |
+| ~~`rods_total`~~ | `data/RODS_RS.csv` | 原為 RODS 急診新冠% 的分母；2026-12-04 起不用（改用健保門診就診率） |
 | `tw_holiday.csv`、春節旗標、假日天數 | 主線 `covariates.holiday_weekly` | 已知未來共變數（先導顯示有幫助） |
 
 ### 2.4 需要補或待確認的資料
@@ -88,7 +88,7 @@
 |---|---|---|---|
 | A（主） | 全國新冠**門急診就診人次** `covid_oe` | 疾管署流行期判定與新聞稿指標 | NIDSS 門急診（或開放資料門診 ＋ RODS，§10） |
 | B | 全國新冠**門診**人次 `covid_out` | 開放資料直接可得；占門急診 88–94% | 開放資料 |
-| C | RODS 急診新冠人次 `covid_rods` 與百分比 `covid_rods_pct` | 即時性最高；急診替代 | 開放資料 ＋ `RODS_RS.csv` 分母 |
+| C | RODS 急診新冠人次 `covid_rods`；就診率改用健保門診 `covid_out_rate`（每千門診人次，2026-12-04 起取代急診% `covid_rods_pct`） | 即時性最高；急診替代 | 開放資料 |
 | D | 住院人次 `covid_inp` | 疾病嚴重度；與重症同向 | 開放資料 |
 | E | 25–64、65+ 歲門診（多變量聯合） | 65+ 與重症、疫苗政策直接相關 | 開放資料 |
 | F | 6 區門急診（多變量聯合） | 區域預警 | NIDSS |
@@ -182,7 +182,7 @@ covid_forecast/
 - `nidss_cdcwnh.py` 移到 `src/forecast_teller/nidss.py`（或 `covid_forecast/src/` 內）並加 `requests` 到 `pyproject.toml`（已安裝到 `.venv`）。
 - 網站：`docs/covid/index.html`、`backtest.html`、`report.html`，複製 `docs/ev/` 改標籤；流感、腸病毒、登革熱頁的導覽列加「新冠」。每週頁的趨勢判讀規則改寫：以「連續上升／下降週數」、「相對本波低點倍數」、「重症與 65+ 占比」、「RESP SARS-CoV-2 占比」、「主流變異株（人工填入）」為素材。
 - `.gitignore` 加 `covid_forecast/data/*`（保留 `thresholds.csv` 與兩個 history 檔）、`covid_forecast/data_processed/*.parquet`、`covid_forecast/outputs/backtest/*.parquet`。
-- 每週流程：`refresh_data.sh` → `fetch_nidss_visits.py` → `fetch_severe.py` → `build_panel.py` → `forecast_now.py --joint covid_oe covid_out covid_rods --covariates cny holiday` 與 `--targets covid_rods_pct covid_inp` → `log_forecast.py --project covid_forecast` → `evaluate_forecasts.py --project covid_forecast` → `build_site.py`。
+- 每週流程：`refresh_data.sh` → `fetch_nidss_visits.py` → `fetch_severe.py` → `build_panel.py` → `forecast_now.py --joint covid_oe covid_out covid_rods --covariates cny holiday` 與 `--targets covid_oe covid_out_rate covid_inp covid_oe_alt` → `log_forecast.py --project covid_forecast` → `evaluate_forecasts.py --project covid_forecast` → `build_site.py`。
 
 ---
 
@@ -315,7 +315,9 @@ NIDSS 門急診 202128–202640（2021w27 前為 0）；開放資料門診/住�
 3. 多變量聯合（門診、RODS、住院）**沒有增益**（0.66–0.67）：RODS 只能自 2022w35 起算，聯合設定因此失去 2021–2022 的 context；僅在 2025 年略好。先導測試（§6）中聯合略優是因為當時把 RODS 缺值補 0 而保有長 context。
 4. 含 2022 大流行的 context 不吃虧（context 自 2023w12 反而 0.70）；滑動 104 週較差。擴張視窗、context 自 2021w27 為預設。
 5. 80% 區間涵蓋率 0.88–0.89，略偏寬；方向命中 0.70。
-6. **每週流程**：主指標 `covid_oe` 用單變量 + 春節 + 假日（與最佳設定差 0.6%，且三年各段都在前三名）；`covid_out` 與 `covid_rods` 用二變量聯合 + 春節 + 假日；`covid_rods_pct`、`covid_inp`、`covid_oe_alt` 單變量。
+6. **每週流程**：主指標 `covid_oe` 用單變量 + 春節 + 假日（與最佳設定差 0.6%，且三年各段都在前三名）；`covid_out` 與 `covid_rods` 用二變量聯合 + 春節 + 假日；`covid_out_rate`（2026-12-04 前為 `covid_rods_pct`）、`covid_inp`、`covid_oe_alt` 單變量。
+
+7. **健保門診新冠就診率**（2026-12-04 取代急診新冠%）：`--suite rate --target covid_out_rate`，起點 202401–202643 共 149 個。全期相對 naive：TimesFM + 假日 0.66、+ 春節 + 假日 0.66（每週流程使用）、三變量聯合（就診率 + 門診 + RODS）0.68、零樣本無共變數 0.77、ETS 0.96、Theta 1.94；80% 涵蓋率 0.89、方向命中 0.70。2025、2026 年聯合設定略好（0.51 / 0.50），差距小，維持單變量 + 春節 + 假日。
 
 ### 13.5 最新預測（起點 202640，2026-10-04 當週；單變量 + 春節 + 假日）
 

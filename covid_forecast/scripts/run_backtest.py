@@ -8,6 +8,7 @@ core holiday / CNY / season covariates.
 
   python scripts/run_backtest.py --suite baselines stats core --target covid_oe
   python scripts/run_backtest.py --suite layer1 layer2 layer3 --target covid_oe
+  python scripts/run_backtest.py --suite rate --target covid_out_rate
 """
 import argparse, sys, time
 from pathlib import Path
@@ -57,6 +58,12 @@ def suite(name: str, target: str, H: int, end: str, nat: pd.DataFrame) -> list[C
                 Config("tfm_expanding", **base), Config("tfm_cov_cny_hol", **hol, **base),
                 Config("tfm_mv_out_rods", targets=(target, *others[:2]), **hol, **mv),
                 Config("tfm_mv_out_rods_inp", targets=(target, *others[:3]), **hol, **mv)]
+    if name == "rate":  # 健保門診新冠就診率（每千門診人次）: baselines, stats, TimesFM uni / covariates / joint with the counts
+        return [Config("snaive", model="snaive", **base), Config("naive", model="naive", **base), Config("ma3", model="ma3", **base),
+                Config("ets", model="ets", **base), Config("theta", model="theta", **base),
+                Config("tfm_expanding", **base), Config("tfm_cov_hol", covariates=("holiday",), **base), Config("tfm_cov_cny_hol", **hol, **base),
+                Config("tfm_cov_season_cny_hol", covariates=("season", "cny", "holiday"), **base),
+                Config("tfm_mv_rate_out_rods", targets=(target, *others[:2]), **hol, **mv)]
     raise SystemExit(f"unknown suite {name}")
 
 

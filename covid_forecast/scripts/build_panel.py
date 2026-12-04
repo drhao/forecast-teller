@@ -11,5 +11,5 @@ from covid_forecast.panel import build_all  # noqa: E402
 nat = build_all()
 cov = json.loads((PROCESSED_DIR / "coverage.json").read_text(encoding="utf-8"))
 print("coverage:", {k: (v.get("last_complete") or v.get("last")) for k, v in cov.items() if isinstance(v, dict)})
-cols = [c for c in ["covid_oe", "covid_out", "covid_rods", "covid_oe_alt", "covid_rods_pct", "covid_inp", "covid_severe", "covid_in_period"] if c in nat.columns]
+cols = [c for c in ["covid_oe", "covid_out", "covid_rods", "covid_oe_alt", "covid_out_rate", "covid_inp", "covid_severe", "covid_in_period"] if c in nat.columns]
 print(nat[cols].dropna(subset=["covid_out"]).tail(6).round(2).to_string())

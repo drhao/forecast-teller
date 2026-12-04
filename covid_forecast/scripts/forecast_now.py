@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Live COVID-19 forecast from the latest complete week.
 
-  python scripts/forecast_now.py --targets covid_oe covid_rods_pct covid_inp covid_oe_alt --covariates cny holiday   # primary: univariate (best in backtest)
+  python scripts/forecast_now.py --targets covid_oe covid_out_rate covid_inp covid_oe_alt --covariates cny holiday   # primary: univariate (best in backtest)
   python scripts/forecast_now.py --joint covid_out covid_rods --covariates cny holiday
 """
 import argparse, sys
@@ -20,7 +20,7 @@ from forecast_teller.report import plot_latest_forecast  # noqa: E402
 from forecast_teller.weeks import next_weeks, week_start  # noqa: E402
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--targets", nargs="+", default=["covid_oe", "covid_rods_pct", "covid_inp", "covid_oe_alt"])
+ap.add_argument("--targets", nargs="+", default=["covid_oe", "covid_out_rate", "covid_inp", "covid_oe_alt"])
 ap.add_argument("--joint", nargs="*", default=None)
 ap.add_argument("--horizon", type=int, default=4)
 ap.add_argument("--covariates", nargs="*", default=["cny", "holiday"])
