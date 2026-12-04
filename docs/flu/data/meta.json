@@ -1,41 +1,41 @@
 {
- "generated_at": "2026-11-10T08:54+08:00",
+ "generated_at": "2026-12-04T15:24+08:00",
  "coverage": {
   "nhi": {
    "first_complete": "200502",
-   "last_complete": "202643",
+   "last_complete": "202647",
    "first_date": "2005-01-02",
-   "last_date": "2026-10-25"
+   "last_date": "2026-11-22"
   },
   "nhi_er": {
    "first_complete": "201601",
-   "last_complete": "202643",
+   "last_complete": "202647",
    "first_date": "2016-01-03",
-   "last_date": "2026-10-25"
+   "last_date": "2026-11-22"
   },
   "rods": {
    "first_complete": "200901",
-   "last_complete": "202643",
+   "last_complete": "202647",
    "first_date": "2008-12-28",
-   "last_date": "2026-10-25"
+   "last_date": "2026-11-22"
   },
   "nidds": {
    "first_complete": "200302",
-   "last_complete": "202640",
+   "last_complete": "202643",
    "first_date": "2003-01-05",
-   "last_date": "2026-10-04"
+   "last_date": "2026-10-25"
   },
   "lab": {
    "first_complete": "201502",
-   "last_complete": "202643",
+   "last_complete": "202647",
    "first_date": "2015-01-11",
-   "last_date": "2026-10-25"
+   "last_date": "2026-11-22"
   },
   "resp": {
    "first_complete": "202502",
-   "last_complete": "202642",
+   "last_complete": "202645",
    "first_date": "2025-01-05",
-   "last_date": "2026-10-18"
+   "last_date": "2026-11-08"
   }
  },
  "backtest_window": {
