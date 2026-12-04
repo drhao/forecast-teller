@@ -245,7 +245,7 @@ covid_forecast/
 | 主指標定義 | NIDSS 門急診（健保門診＋急診）為主目標 `covid_oe`；開放資料門診＋RODS 急診 `covid_oe_alt` 同步產出，報告對照；每週保存兩者首報快照 | `panel.py`、`data/nidss_visits_history.csv` |
 | 回測 context 起點 | 2021w27（含 2022 大流行） | `run_backtest.py` 的 `start` |
 | 回測起點範圍 | 2024w01 起至最新完整週，每週自動延伸 | `run_backtest.py` 的 `origin_start` |
-| 重症資料 | NIDSS 抓取（新定義 2024w34 起）；日後有內部 NIDDS 匯出檔再替換 | `fetch_severe.py`、`data/severe_history.csv` |
+| 重症資料 | NIDSS 抓取（新定義 2024w34 起）；2026-12-04 改由開放資料 `aagstable-weekly-19sc`（依發病週）彙整，2024w34–2026w47 共 120 週與 NIDSS 逐週相同；日後有內部 NIDDS 匯出檔再替換 | `fetch_severe.py`、`data/severe_history.csv` |
 | 年齡層聯合預測 | 25–64、65+、其他（18 歲以下＋19–24）三群 | `panel.py` 的 `age_weekly` |
 | 變異株 | 人工每週填 `data/variants.csv`（週、主流株、來源），只用於敘事；缺值時敘事略過 | `site.py` |
 | 網站 | `docs/covid/`；四條工作線導覽列統一 | `docs/*/index.html` |
@@ -260,7 +260,7 @@ covid_forecast/
 |---|---|
 | 子專案骨架、`.gitignore`（`data/*` 除閾值表、變異株表、兩個 history 檔與 TWCA 憑證外不進 git） | `covid_forecast/`、根目錄 `.gitignore` |
 | NIDSS 查詢客戶端移入共用模組（原根目錄 `nidss_cdcwnh.py`）；`requests` 加入 `pyproject.toml` | `src/forecast_teller/nidss.py` |
-| 抓取：開放資料兩檔（TWCA 憑證）、NIDSS 門急診（全國 + 6 區 × 9 年齡層 × 門診/門急診，約 40 秒）、NIDSS 新冠併發重症（hcJson）；首報值留存 | `scripts/refresh_data.sh`、`fetch_nidss_visits.py`、`fetch_severe.py`；`data/nidss_visits_history.csv`、`data/severe_history.csv` |
+| 抓取：開放資料三檔（2026-12-04 起以 `tools/tcdc-opendata/tcdc.py` 下載，含新冠併發重症；原為 curl + TWCA 憑證）、NIDSS 門急診（全國 + 6 區 × 9 年齡層 × 門診/門急診，約 40 秒）、NIDSS 新冠併發重症（hcJson）；首報值留存 | `scripts/refresh_data.sh`、`fetch_nidss_visits.py`、`fetch_severe.py`；`data/nidss_visits_history.csv`、`data/severe_history.csv` |
 | 面板：全國 37 欄（NIDSS 門急診、開放資料門診/住院、RODS、RODS 分母與 RESP 自流感面板、重症、合成指標、暫行流行期旗標）、年齡 9 群與 3 群、縣市、6 區、NIDSS 年齡層；完整週判定（日曆截斷 + 分母把關；RODS 2022w20–w34 稀疏段自動排除） | `src/covid_forecast/panel.py`、`data_processed/` |
 | 暫行流行期規則與閾值表（待確認） | `src/covid_forecast/thresholds.py`、`data/thresholds.csv` |
 | 回測：baselines / stats / layer1–3 / core，起點 2024w01–2026w35（141 個，所有設定同一組起點，`warmup=0`），依年與全期分段 | `scripts/run_backtest.py`、`outputs/backtest/*_summary.csv` |

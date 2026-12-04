@@ -1,11 +1,13 @@
 #!/usr/bin/env python
 """
-fetch_severe.py — 從 NIDSS 法定傳染病統計頁抓「新冠併發重症」每週確定病例數（發病週），寫入
-data/severe_weekly.csv（yw, severe），並把近 12 週的值附加到 data/severe_history.csv（進 git）。
+fetch_severe.py — 由疾管署開放資料「地區年齡性別統計表-新冠併發重症-依發病日統計(以週為單位)」
+（aagstable-weekly-19sc，scripts/refresh_data.sh 以 tcdc-opendata 下載到 data/Weekly_Age_County_Gender_19SC.csv）
+彙整全國每週確定病例數（發病週，含境外移入），寫入 data/severe_weekly.csv（yw, severe），並把近 12 週的值
+附加到 data/severe_history.csv（進 git，首報值，供估計回補）。
 
-原理同 scripts/fetch_resp_lab.py：頁面的趨勢圖資料以 hcJson.push({...}) 內嵌在 HTML 裡。
-頁面預設顯示 2024 年第 1 週至本週；2024/9/1 起才有新定義的個案（舊定義在 id=19CVS，未納入）。
-網站窗口外的舊週保留在既有檔案裡。
+2026-12-04 前改自 NIDSS 網站（https://nidss.cdc.gov.tw/nndss/disease?id=19SC）的趨勢圖；兩者 2024w34–2026w47 共 120 週逐週相同。
+2024/9/1（2024w34 發病）起才有新定義的個案（舊定義 19CVS 未納入）；病例表只有病例數 ≥ 1 的列，沒有病例的週補 0，
+期間至檔案更新日所在的週。
 
 用法：python scripts/fetch_severe.py [--dry-run]
 """
@@ -13,9 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
-import urllib.request
 from datetime import date
 from pathlib import Path
 
@@ -23,41 +23,32 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from covid_forecast import DATA_DIR  # noqa: E402
+from forecast_teller.weeks import yw_of_date, yw_range  # noqa: E402
 
-URL = "https://nidss.cdc.gov.tw/nndss/disease?id=19SC"
+SRC = DATA_DIR / "Weekly_Age_County_Gender_19SC.csv"
+META = DATA_DIR / "opendata_meta.json"
 OUT = DATA_DIR / "severe_weekly.csv"
 HISTORY = DATA_DIR / "severe_history.csv"
-TITLE_KEY = "新冠併發重症"
-_HC_RE = re.compile(r"hcJson\.push\((\{.*?\})\);", re.S)
+FIRST = "202401"
 HISTORY_WEEKS = 12
 
 
-def fetch_chart(url: str = URL) -> dict:
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (research script)"})
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        html = resp.read().decode("utf-8", errors="ignore")
-    for raw in _HC_RE.findall(html):
-        if TITLE_KEY in raw and "xAxis_categories" in raw:
-            return json.loads(raw.replace("undefined", "null"))
-    raise RuntimeError(f"頁面裡找不到「{TITLE_KEY}」趨勢圖的 hcJson 區塊（頁面改版？）")
-
-
-def chart_to_series(chart: dict) -> pd.Series:
-    weeks = [str(w) for w in chart["xAxis_categories"]]
-    series = {s["name"]: s["data"] for s in chart["series"]}
-    name = next((n for n in series if "確定病例" in n), next(iter(series)))
-    vals = [(v.get("y") if isinstance(v, dict) else v) for v in series[name]]
-    s = pd.Series([float(v) if v is not None else float("nan") for v in vals], index=weeks[: len(vals)], name="severe")
-    return s
+def weekly_series(path: Path = SRC) -> pd.Series:
+    df = pd.read_csv(path, dtype=str, encoding="utf-8-sig")
+    df["yw"] = df["發病年份"].str.strip() + df["發病週別"].str.strip().str.zfill(2)
+    s = pd.to_numeric(df["確定病例數"]).groupby(df["yw"]).sum()
+    meta = json.loads(META.read_text(encoding="utf-8")) if META.exists() else []
+    lm = next((m["last_modified"] for m in meta if m["dataset"] == "aagstable-weekly-19sc"), None)
+    last = yw_of_date(pd.Timestamp(lm[:10])) if lm else max(s.index)
+    return s.reindex(yw_range(FIRST, max(last, max(s.index))), fill_value=0).rename("severe").astype(float)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
-    chart = fetch_chart()
-    s = chart_to_series(chart).dropna()
-    print(f"{chart.get('title_text', '')}：{s.index[0]}–{s.index[-1]}，共 {len(s)} 週；最近 6 週 {s.tail(6).astype(int).to_dict()}")
+    s = weekly_series()
+    print(f"新冠併發重症（開放資料，依發病週）：{s.index[0]}–{s.index[-1]}，共 {len(s)} 週；最近 6 週 {s.tail(6).astype(int).to_dict()}")
     old = pd.read_csv(OUT, dtype={"yw": str}, encoding="utf-8-sig").set_index("yw")["severe"] if OUT.exists() else pd.Series(dtype=float)
     merged = pd.concat([old[~old.index.isin(s.index)], s]).sort_index()
     if args.dry_run:

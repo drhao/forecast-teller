@@ -20,7 +20,7 @@ import pandas as pd
 from forecast_teller.panel import detect_edges
 from forecast_teller.weeks import yw_of_date, yw_range
 
-from . import FLU_PROCESSED_DIR, PROCESSED_DIR
+from . import DATA_DIR, FLU_PROCESSED_DIR, PROCESSED_DIR
 from .io import read_nhi_covid, read_nidss_visits, read_rods_covid, read_severe
 from .thresholds import epidemic_flags
 
@@ -158,6 +158,9 @@ def build_all(out: Path | None = None, asof=None) -> pd.DataFrame:
     if flu is not None:
         flu.index = flu.index.astype(str)
     nat, cov = _national(nhi, rods, nid, sev, flu, asof)
+    meta = DATA_DIR / "opendata_meta.json"   # written by scripts/refresh_data.sh (tcdc-opendata fetch)
+    if meta.exists():
+        cov["opendata"] = json.loads(meta.read_text(encoding="utf-8"))
     nat.to_parquet(out / "national_weekly.parquet"); nat.to_csv(out / "national_weekly.csv", encoding="utf-8-sig")
     yws = list(nat.index)
     nf, nl = cov["nhi"]["first_complete"], cov["nhi"]["last_complete"]

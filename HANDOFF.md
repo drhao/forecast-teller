@@ -57,7 +57,7 @@ launchctl list | grep forecast-teller; tail -3 ~/Library/Logs/forecast-teller-de
 | 模型快取 | `~/.cache/huggingface/hub/models--google--timesfm-3.0-pytorch`（1.2 GB）。換機器時第一次載入會自動下載 |
 | PyTorch 後端 | 選配：`pip install "timesfm[torch]"`，`TimesFM3Model(backend="torch")` |
 | 本機預覽 | `.claude/launch.json` 有 `docs-site`（`python3 -m http.server 8765 --directory docs`）；頁面用 fetch 讀 JSON，必須走 HTTP |
-| 疾管署開放資料 TLS | `od.cdc.gov.tw` 憑證鏈缺 TWCA 中繼憑證，`curl` 會報 `unable to get local issuer certificate`。腸病毒自 2026-12-04 改用 `tools/tcdc-opendata/tcdc.py`（tcdc-opendata skill 的下載腳本）下載，不需自備憑證；新冠 `covid_forecast/scripts/refresh_data.sh` 仍用 `covid_forecast/data/twca_intermediate.pem` + certifi 合成 bundle 後 `--cacert` |
+| 疾管署開放資料 TLS | `od.cdc.gov.tw` 憑證鏈缺 TWCA 中繼憑證，`curl` 會報 `unable to get local issuer certificate`。腸病毒與新冠自 2026-12-04 改用 `tools/tcdc-opendata/tcdc.py`（tcdc-opendata skill 的下載腳本）下載，不需自備憑證；兩份 `twca_intermediate.pem` 已移除 |
 | 投影片 QA | 用 PowerPoint 匯出 PDF 再以 PyMuPDF 轉圖檢查。AppleScript 直接 `open` 檔案會逾時或報 -9074（2026-10-02），改成 `open -a "Microsoft PowerPoint" 檔案` 讓系統開檔，輪詢 `get name of every presentation` 等它載入，再 `tell application id "com.microsoft.Powerpoint"` 以 HFS 路徑 `save ... as save as PDF`；開檔前先 `close every presentation saving no` |
 
 ---
@@ -229,7 +229,7 @@ forecast-teller/
 
 ## 7. 腸病毒子專案 `ev_forecast/`
 
-- 流程：`scripts/refresh_data.sh` → `build_panel.py`（需要主專案 `data_processed/national_weekly.parquet` 提供 `rods_total`）→ `run_backtest.py --suite ...` → `forecast_now.py --joint ev_oe ev_out ev_rods --covariates school holiday` 與 `--targets ev_rods_pct` → `build_site.py`；一鍵 `scripts/weekly_update.sh [--push]`（會自己下載開放資料）。
+- 流程：`scripts/refresh_data.sh` → `build_panel.py`（只用開放資料）→ `run_backtest.py --suite ...` → `forecast_now.py --joint ev_oe ev_out ev_rods --covariates school holiday` 與 `--targets ev_out_rate` → `build_site.py`；一鍵 `scripts/weekly_update.sh [--push]`（會自己下載開放資料）。
 - 回測（COVID 後，門急診合計）：最佳為三變量聯合（合計 + 門診 + RODS）+ 學校行事曆 + 假日，WIS 1,105、相對 naive 0.81（h1–4：0.79 / 0.80 / 0.82 / 0.83）、MAPE 15.3%、方向命中 0.71、11,000 閾值命中 0.84 / 誤報 0.08；80% 涵蓋 0.75（偏窄）。零樣本無共變數 0.85；AutoETS 0.95；MA3 1.18；季節性 naive 3.96。
 - 最新預測（起點 202639，2026-10-09 更新）：門急診合計 10,077 → 10,216 → 10,394 → 10,514，達 2026 閾值 12,000 的機率約 0.05 → 0.1 → 0.2 → 0.25。202639 實際 10,073（-0.4%）；202638 回補後由 9,945 上修為 10,112。即時評估：起點 202638 的 1 週前誤差 3.1%（區間內）；起點 202636 預測升到 12,866，實際 3 週後 10,073，高估 23%（區間外），模型對轉折反應慢。`ev_rods_pct` 的起點仍 202638，因為本機流感面板的 RODS 分母只到 202638（見 §9 兩個 clone 的說明）。
 - 預測紀錄與評估同主線：`scripts/log_forecast.py --project ev_forecast`、`scripts/evaluate_forecasts.py --project ev_forecast`，檔案在 `ev_forecast/outputs/forecast_log/`（已回填 2026-09-19 的起點 202636 快照）。
@@ -264,6 +264,7 @@ forecast-teller/
 | 2026-10-14 | 三條每週預測頁加「未來 4 週內超過（或降到以下）閾值的機率」：`src/forecast_teller/threshold_probs.py`，以各週機率的極值近似（假設各週誤差同向）為主值、各週獨立為上界，兩者都顯示；流感用 RODS 11%、腸病毒用當年閾值、新冠用暫行進入／脫離水準（標「暫行」） |
 | 2026-10-19 | 網站改以疾病分類（總覽 + 類流感 / 新冠 / 腸病毒 / 登革熱，各有預測或預警、回測、報告、方法）；類流感搬到 `/flu/`；登革熱拆成預警、驗證報告、方法三頁；不留舊網址轉址頁 |
 | 2026-12-04 | 腸病毒的「急診腸病毒%」（分母為內部 RODS_RS.csv）改為開放資料的「健保門診腸病毒就診率」（每千門診人次，`ev_out_rate`），腸病毒只用開放資料、任一 clone 可跑；ev_rods_pct 從未回測；新指標以 `run_backtest.py --suite rate --target ev_out_rate` 回測（415 起點），COVID 後最佳為每週流程使用的學校行事曆 + 假日（WIS 為 naive 的 0.89）；forecast_log 保留舊列。`build_site` 改為逐目標沿用已發布的回測結果（本機缺該目標 parquet 時） |
+| 2026-12-04 | 新冠也改用 tcdc-opendata 下載開放資料（健保門診、RODS）；重症改由開放資料 `aagstable-weekly-19sc` 彙整（與 NIDSS 逐週相同）。主指標 NIDSS 門急診（含健保急診）開放資料沒有，仍抓 NIDSS 網站；急診新冠% 的分母與 RESP_LAB 仍取自流感面板 |
 | 2026-12-04 | 腸病毒改用 tcdc-opendata skill（https://github.com/drhao/tcdc-openchan）的下載腳本接開放資料；腳本以未修改副本放在 `tools/tcdc-opendata/`（附授權條款與版本），skill 更新時一併同步 |
 | 2026-10-27 | 健保等來源的最新週若驟降：有假日或已知停班停課 → 保留；沒有已知原因 → 暫停使用並查原因（資料傳輸等），不以「等滿幾天」處理；颱風停班停課日記於 `data/closures.csv` 並計入假日天數共變數 |
 

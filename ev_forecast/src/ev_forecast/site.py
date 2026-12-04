@@ -11,7 +11,7 @@ from forecast_teller.backtest import SEGMENTS, segment_of
 from forecast_teller.covariates import holiday_weekly
 from forecast_teller.outlook import path_shape, shape_text, headline_outlook
 from forecast_teller.threshold_probs import threshold_outlook
-from forecast_teller.site_common import THRESHOLD_PROB_LINE, method_page, page_head, reading_items, table, ul
+from forecast_teller.site_common import THRESHOLD_PROB_LINE, method_page, od_source, page_head, reading_items, table, ul
 from forecast_teller.weeks import week_start
 
 from . import DOCS_DIR, OUTPUT_DIR, PROCESSED_DIR
@@ -415,13 +415,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 </script>
 </body></html>"""
     return head + body + script
-
-
-def od_source(cov: dict, dataset: str, title: str) -> str:
-    """Data-source cell for an open-data file: title, dataset link and the file's last-modified time (coverage.json['opendata'])."""
-    m = next((x for x in cov.get("opendata", []) if x["dataset"] == dataset), None)
-    when = f"，檔案更新 {m['last_modified'].replace(' (UTC+8)', '')}" if m else ""
-    return f'{title}（開放資料 <a href="https://data.cdc.gov.tw/dataset/{dataset}"><code>{dataset}</code></a>{when}）'
 
 
 def build_method(bt: dict, latest: dict, meta: dict, calib: dict) -> str:

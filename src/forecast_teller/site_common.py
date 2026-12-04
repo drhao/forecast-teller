@@ -79,3 +79,10 @@ def table(head: list[str], rows: list[list[str]], num_cols: tuple[int, ...] = ()
 
 def ul(items: list[str], cls: str = "findings") -> str:
     return f'<ul class="{cls}">' + "".join(f"<li>{x}</li>" for x in items) + "</ul>"
+
+
+def od_source(cov: dict, dataset: str, title: str) -> str:
+    """Data-source cell for an open-data file: title, dataset link and the file's last-modified time (coverage.json['opendata'])."""
+    m = next((x for x in cov.get("opendata", []) if x["dataset"] == dataset), None)
+    when = f"，檔案更新 {m['last_modified'].replace(' (UTC+8)', '')}" if m else ""
+    return f'{title}（開放資料 <a href="https://data.cdc.gov.tw/dataset/{dataset}"><code>{dataset}</code></a>{when}）'

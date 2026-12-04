@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-04T15:24+08:00",
+ "generated_at": "2026-12-04T16:27+08:00",
  "coverage": {
   "nhi": {
    "raw_first": "202127",
@@ -43,6 +43,32 @@
    "source": "influenza panel (RESP_LAB.csv, SARS-CoV-2 positives)"
   },
   "primary": "covid_oe",
+  "opendata": [
+   {
+    "dataset": "hi-visit-covid-19",
+    "url": "https://od.cdc.gov.tw/eic/NHI_COVID-19.csv",
+    "last_modified": "2026-12-01 06:17 (UTC+8)",
+    "stale": false,
+    "rows": 95445,
+    "period": "年 + 週: 2021-W27 .. 2026-W47"
+   },
+   {
+    "dataset": "rods-covid-19",
+    "url": "https://od.cdc.gov.tw/eic/RODS_COVID-19.csv",
+    "last_modified": "2026-12-01 06:17 (UTC+8)",
+    "stale": false,
+    "rows": 14557,
+    "period": "年 + 週: 2022-W20 .. 2026-W47"
+   },
+   {
+    "dataset": "aagstable-weekly-19sc",
+    "url": "https://od.cdc.gov.tw/eic/Weekly_Age_County_Gender_19SC.csv",
+    "last_modified": "2026-12-04 08:16 (UTC+8)",
+    "stale": false,
+    "rows": 2830,
+    "period": "發病年份 + 發病週別: 2024-W34 .. 2026-W48"
+   }
+  ],
   "regions": [
    "台北區",
    "北區",

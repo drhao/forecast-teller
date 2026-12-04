@@ -10,7 +10,7 @@ import pandas as pd
 from forecast_teller.backtest import SEGMENTS, segment_of
 from forecast_teller.outlook import path_shape, shape_text, headline_outlook
 from forecast_teller.threshold_probs import threshold_outlook
-from forecast_teller.site_common import THRESHOLD_PROB_LINE, method_page, page_head, reading_items, table, ul
+from forecast_teller.site_common import THRESHOLD_PROB_LINE, method_page, od_source, page_head, reading_items, table, ul
 from forecast_teller.weeks import week_start
 
 from . import DATA_DIR, DOCS_DIR, OUTPUT_DIR, PROCESSED_DIR
@@ -350,10 +350,10 @@ def build_report(bt: dict, latest: dict, meta: dict, calib: dict) -> str:
 <section><h2>2. 使用的資料與指標校驗</h2>
 <table class="tbl compact"><thead><tr><th>來源</th><th>內容</th><th>粒度</th><th>完整週範圍</th></tr></thead><tbody>
 <tr><td>NIDSS 傳染病統計資料查詢系統（健保門急診就診，新冠病毒感染）</td><td>門診 + 急診、門診 就診人次與就診率</td><td>週 × 全國 / 6 區 × 9 年齡層</td><td class="num">{cov['nidss']['first_complete']}–{cov['nidss']['last_complete']}</td></tr>
-<tr><td>健保門診及住院就診人次統計－COVID-19（開放資料）</td><td>COVID-19 健保就診人次、健保就診總人次；門診與住院</td><td>週 × 9 年齡層 × 22 縣市</td><td class="num">{cov['nhi']['first_complete']}–{cov['nhi']['last_complete']}</td></tr>
-<tr><td>急診傳染病監測統計－COVID-19（開放資料，RODS）</td><td>急診新冠就診人次（無分母）</td><td>週 × 5 年齡層 × 22 縣市</td><td class="num">{cov['rods']['first_complete']}–{cov['rods']['last_complete']}</td></tr>
+<tr><td>{od_source(cov, 'hi-visit-covid-19', '健保門診及住院就診人次統計－COVID-19')}</td><td>COVID-19 健保就診人次、健保就診總人次；門診與住院（「門診」不含急診）</td><td>週 × 9 年齡層 × 22 縣市</td><td class="num">{cov['nhi']['first_complete']}–{cov['nhi']['last_complete']}</td></tr>
+<tr><td>{od_source(cov, 'rods-covid-19', '急診傳染病監測統計－COVID-19（RODS）')}</td><td>急診新冠就診人次（無分母）</td><td>週 × 5 年齡層 × 22 縣市</td><td class="num">{cov['rods']['first_complete']}–{cov['rods']['last_complete']}</td></tr>
 <tr><td>RODS 急診總人次（流感面板 RODS_RS.csv）</td><td>急診就診總人次，用來算新冠急診就診百分比</td><td>週 × 醫院</td><td class="num">{cov['rods_total']['first']}–{cov['rods_total']['last']}</td></tr>
-<tr><td>NIDSS 新冠併發重症（法定傳染病統計）</td><td>週確定病例數（發病週；2024/9/1 新病例定義）</td><td>週 × 全國</td><td class="num">{cov.get('severe', {}).get('first_complete', '—')}–{cov.get('severe', {}).get('last_complete', '—')}（再保守多排 {cov.get('severe', {}).get('lag_weeks', 3)} 週）</td></tr>
+<tr><td>{od_source(cov, 'aagstable-weekly-19sc', '新冠併發重症－依發病日統計（週）')}</td><td>週確定病例數（發病週；2024/9/1 新病例定義）</td><td>週 × 全國</td><td class="num">{cov.get('severe', {}).get('first_complete', '—')}–{cov.get('severe', {}).get('last_complete', '—')}（再保守多排 {cov.get('severe', {}).get('lag_weeks', 3)} 週）</td></tr>
 <tr><td>社區合約實驗室呼吸道 PCR（RESP_LAB，流感面板）</td><td>SARS-CoV-2 週陽性數、總陽性率</td><td>週 × 全國</td><td class="num">{cov.get('resp', {}).get('first', '—')}–{cov.get('resp', {}).get('last', '—')}</td></tr>
 <tr><td>行事曆</td><td>平日假日天數、春節（tw_holiday.csv）</td><td>週</td><td class="num">2016–2026</td></tr>
 </tbody></table>
@@ -398,7 +398,7 @@ def build_report(bt: dict, latest: dict, meta: dict, calib: dict) -> str:
 <section><h2>6. 最新預測摘要（起點 {li[PRIMARY]['origin_yw']}，{li[PRIMARY]['origin_date']} 當週）</h2>
 <p>門急診未來 4 週中位數：{'、'.join(fmt(x['median']) for x in f1)} 人次；第 1 週 80% 區間 {fmt(f1[0]['q10'])}–{fmt(f1[0]['q90'])}。依暫行規則目前{'處於' if st['in_period'] else '不在'}流行期。完整內容見<a href="index.html">每週預測</a>。</p></section>
 
-<footer class="report-footer">資料：NIDSS 傳染病統計資料查詢系統、疾病管制署資料開放平台（健保門診新冠、RODS 急診新冠）、RODS_RS.csv（急診總人次）、NIDSS 新冠併發重症。模型：google/timesfm-3.0-pytorch（非商業授權）。產生時間 {meta['generated_at']}。圖表依《疫情資料視覺化指引》v1.1。</footer>
+<footer class="report-footer">資料：NIDSS 傳染病統計資料查詢系統、疾病管制署資料開放平台（健保門診新冠、RODS 急診新冠、新冠併發重症）、RODS_RS.csv（急診總人次）。模型：google/timesfm-3.0-pytorch（非商業授權）。產生時間 {meta['generated_at']}。圖表依《疫情資料視覺化指引》v1.1。</footer>
 </main>
 """
     script = """<script>
@@ -424,13 +424,14 @@ def build_method(bt: dict, latest: dict, meta: dict, calib: dict) -> str:
           '<p class="source">主指標為 NIDSS 查詢系統的健保門診 + 急診就診人次，即疾管署新聞稿與宣布流行期使用的「門急診就診人次」。開放資料的健保檔沒有急診、RODS 檔沒有分母，因此「開放資料門診 + RODS 急診」合成指標並列對照。</p>')
     s2 = table(["來源", "內容", "粒度", "完整週範圍"], [
         ["NIDSS 傳染病統計資料查詢系統（健保門急診，新冠病毒感染）", "門診 + 急診、門診 就診人次與就診率", "週 × 全國／6 區 × 9 年齡層", rng("nidss")],
-        ["健保門診及住院就診人次統計－COVID-19（開放資料）", "健保就診人次、健保就診總人次；門診與住院", "週 × 9 年齡層 × 22 縣市", rng("nhi")],
-        ["急診傳染病監測統計－COVID-19（開放資料，RODS）", "急診新冠就診人次（無分母）", "週 × 5 年齡層 × 22 縣市", rng("rods")],
+        [od_source(cov, "hi-visit-covid-19", "健保門診及住院就診人次統計－COVID-19"), "健保就診人次、健保就診總人次；門診與住院（「門診」不含急診）", "週 × 9 年齡層 × 22 縣市", rng("nhi")],
+        [od_source(cov, "rods-covid-19", "急診傳染病監測統計－COVID-19（RODS）"), "急診新冠就診人次（無分母）", "週 × 5 年齡層 × 22 縣市", rng("rods")],
         ["RODS 急診總人次（類流感面板 RODS_RS.csv）", "急診新冠% 的分母", "週 × 醫院", rng("rods_total")],
-        ["NIDSS 新冠併發重症", "週確定病例數（發病週；2024/9/1 新病例定義）", "週 × 全國", rng("severe")],
+        [od_source(cov, "aagstable-weekly-19sc", "新冠併發重症－依發病日統計（週）"), "週確定病例數（發病週；2024/9/1 新病例定義）", "週 × 全國", rng("severe")],
         ["社區合約實驗室呼吸道 PCR（RESP_LAB）", "SARS-CoV-2 週陽性數、總陽性率（敘事用）", "週 × 全國", rng("resp")],
         ["行事曆", "平日假日天數、春節（tw_holiday.csv）", "週", "2016–2026"]]) + ul([
-        "NIDSS 門急診與重症每週以程式抓取，每次抓到的值留存於 history 檔，日後用來估計首報與回補的差距。",
+        "NIDSS 門急診每週自查詢系統抓取；健保門診、RODS 與重症以 <a href=\"https://github.com/drhao/tcdc-openchan\">tcdc-opendata</a> 的下載腳本自疾管署資料開放平台抓取（檔案沒變就不重抓；重症 2026-12-04 前取自 NIDSS 網站，與開放資料逐週相同）。"
+        "門急診與重症每次抓到的值留存於 history 檔，日後用來估計首報與回補的差距。",
         "完整週判定：本週尚未結束的週一律不用；人次序列在下降期每週可跌 20–40%，不用比值測試，改以同一來源的分母（健保總就診人次、RODS 急診總人次）是否完整來把關。RODS 2022w20–w34 只有零星資料，自動排除。",
         f"與疾管署新聞稿首報值比較：NIDSS 門急診平均高 {calib['mean_diff_nidss_pct']:+.1f}%，「門診 + RODS」平均差 {calib['mean_diff_alt_pct']:+.1f}%；校驗表見<a href=\"report.html\">報告</a>第 2 節。"])
     s3 = table(["項目", "設定"], [
@@ -454,7 +455,7 @@ def build_method(bt: dict, latest: dict, meta: dict, calib: dict) -> str:
                        "說明每週新冠預測用了哪些資料、模型怎麼設定、在官方閾值確認前如何判定流行期，以及預測輸出該怎麼讀。回測成績見<a href=\"backtest.html\">回測</a>，完整解讀見<a href=\"report.html\">報告</a>。",
                        [("預測目標與指標", "Targets", s1), ("資料來源與完整週", "Data", s2), ("模型與設定", "Model", s3),
                         ("流行閾值與流行期", "Thresholds", s4), ("預測輸出怎麼讀", "How to read", s5), ("限制", "Limitations", s6)],
-                       f"資料：NIDSS 傳染病統計資料查詢系統、疾病管制署資料開放平台、RODS_RS.csv、NIDSS 新冠併發重症。模型：{meta['model']['checkpoint']}（{meta['model']['license']}）。產生時間 {meta['generated_at']}。")
+                       f"資料：NIDSS 傳染病統計資料查詢系統、疾病管制署資料開放平台（健保門診、RODS、新冠併發重症）、RODS_RS.csv。模型：{meta['model']['checkpoint']}（{meta['model']['license']}）。產生時間 {meta['generated_at']}。")
 
 
 def main(config_labels: dict[str, str]):

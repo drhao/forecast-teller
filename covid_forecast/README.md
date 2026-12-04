@@ -25,7 +25,7 @@
 covid_forecast/
 ├── PLAN.md                 規劃、資料盤點、先導測試、決定事項、回測結果
 ├── data/                   開放資料 CSV 與 NIDSS 抓取檔（不進 git）；thresholds.csv、variants.csv（人工）、
-│                           nidss_visits_history.csv、severe_history.csv（每次抓到的首報值，進 git）、twca_intermediate.pem
+│                           nidss_visits_history.csv、severe_history.csv（每次抓到的首報值，進 git）；開放資料下載快取與 opendata_meta.json（不進 git）
 ├── data_processed/         national_weekly.parquet/csv、age_nhi/age3/age_rods/age_nidss、county、region、coverage.json
 ├── outputs/backtest/       *_forecasts.parquet（不進 git）、*_summary.csv
 ├── outputs/latest/         latest_forecast(.csv|_joint.csv) 與圖
@@ -40,9 +40,9 @@ covid_forecast/
 
 ```bash
 cd covid_forecast
-scripts/refresh_data.sh                                   # 開放資料兩檔（TWCA 中繼憑證）
+scripts/refresh_data.sh                                   # 開放資料三檔：健保門診、RODS、新冠併發重症（tools/tcdc-opendata/tcdc.py）
 ../.venv/bin/python scripts/fetch_nidss_visits.py         # NIDSS 門急診：全國 + 6 區 × 9 年齡層（約 40 秒）
-../.venv/bin/python scripts/fetch_severe.py               # NIDSS 新冠併發重症週數
+../.venv/bin/python scripts/fetch_severe.py               # 由開放資料彙整新冠併發重症週數（2026-12-04 前取自 NIDSS 網站）
 ../.venv/bin/python scripts/build_panel.py                # 面板（需要主專案 data_processed/national_weekly.parquet 提供 rods_total、RESP_LAB）
 ../.venv/bin/python scripts/run_backtest.py --suite baselines stats layer1 layer2 layer3 core --target covid_oe
 ../.venv/bin/python scripts/run_backtest.py --suite baselines stats core --target covid_oe_alt covid_out
