@@ -1,22 +1,22 @@
 {
   "nhi": {
     "raw_first": "201601",
-    "raw_last": "202644",
+    "raw_last": "202647",
     "first_complete": "201601",
-    "last_complete": "202644"
+    "last_complete": "202647"
   },
   "rods": {
     "raw_first": "200701",
-    "raw_last": "202644",
+    "raw_last": "202647",
     "first_complete": "200701",
-    "last_complete": "202644"
+    "last_complete": "202647"
   },
   "rods_total": {
     "first": "200901",
-    "last": "202643",
+    "last": "202647",
     "source": "influenza panel data_processed/national_weekly.parquet (RODS_RS.csv)"
   },
-  "n_weeks": 1037,
+  "n_weeks": 1040,
   "age_groups_nhi": [
     "0~2",
     "13~15",
