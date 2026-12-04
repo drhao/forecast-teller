@@ -20,7 +20,7 @@
 ```
 ev_forecast/
 ├── PLAN.md                 設計、決定事項、回測結果
-├── data/                   開放資料 CSV（不進 git）、thresholds.csv、twca_intermediate.pem
+├── data/                   開放資料 CSV 與下載快取、opendata_meta.json（不進 git）、thresholds.csv
 ├── data_processed/         national_weekly.parquet/csv、age_*_weekly、county_weekly、coverage.json
 ├── outputs/backtest/       *_forecasts.parquet（不進 git）、*_summary.csv、run_log.txt
 ├── outputs/latest/         latest_forecast(.csv|_joint.csv) 與圖
@@ -33,7 +33,7 @@ ev_forecast/
 
 ```bash
 cd ev_forecast
-scripts/refresh_data.sh                              # 下載開放資料（含 TWCA 中繼憑證）
+scripts/refresh_data.sh                              # 下載開放資料（tools/tcdc-opendata/tcdc.py，條件式下載）
 ../.venv/bin/python scripts/build_panel.py           # 週資料面板（需要主專案 data_processed/national_weekly.parquet 提供 RODS 分母）
 ../.venv/bin/python scripts/run_backtest.py --suite baselines core stats --target ev_oe
 ../.venv/bin/python scripts/run_backtest.py --suite baselines layer1 layer2 layer3 stats --target ev_out

@@ -339,8 +339,8 @@ def build_report(bt: dict, latest: dict, meta: dict, calib: dict) -> str:
 
 <section><h2>2. 使用的資料與流行閾值</h2>
 <table class="tbl compact"><thead><tr><th>來源</th><th>內容</th><th>粒度</th><th>完整週範圍</th></tr></thead><tbody>
-<tr><td>健保門診及住院就診人次統計－腸病毒（開放資料）</td><td>腸病毒健保就診人次、健保就診總人次；門診與住院</td><td>週 × 9 年齡層 × 22 縣市</td><td class="num">{cov['nhi']['first_complete']}–{cov['nhi']['last_complete']}</td></tr>
-<tr><td>急診傳染病監測統計－腸病毒（開放資料，RODS）</td><td>急診腸病毒就診人次（無分母）</td><td>週 × 5 年齡層 × 22 縣市</td><td class="num">{cov['rods']['first_complete']}–{cov['rods']['last_complete']}</td></tr>
+<tr><td>{od_source(cov, 'hi-outpatient-emergency-visit-enteroviral-infection', '健保門診及住院就診人次統計－腸病毒')}</td><td>腸病毒健保就診人次、健保就診總人次；門診與住院（「門診」不含急診）</td><td>週 × 9 年齡層 × 22 縣市</td><td class="num">{cov['nhi']['first_complete']}–{cov['nhi']['last_complete']}</td></tr>
+<tr><td>{od_source(cov, 'rods-enteroviral-infection', '急診傳染病監測統計－腸病毒（RODS）')}</td><td>急診腸病毒就診人次（無分母）</td><td>週 × 5 年齡層 × 22 縣市</td><td class="num">{cov['rods']['first_complete']}–{cov['rods']['last_complete']}</td></tr>
 <tr><td>RODS 急診總人次（流感面板 RODS_RS.csv）</td><td>急診就診總人次，用來算腸病毒急診就診百分比</td><td>週 × 醫院</td><td class="num">{cov['rods_total']['first']}–{cov['rods_total']['last']}</td></tr>
 <tr><td>行事曆</td><td>學校暑假／寒假／開學週（近似規則）、平日假日天數、春節（tw_holiday.csv）</td><td>週</td><td class="num">2016–2027</td></tr>
 </tbody></table>
@@ -406,6 +406,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     return head + body + script
 
 
+def od_source(cov: dict, dataset: str, title: str) -> str:
+    """Data-source cell for an open-data file: title, dataset link and the file's last-modified time (coverage.json['opendata'])."""
+    m = next((x for x in cov.get("opendata", []) if x["dataset"] == dataset), None)
+    when = f"，檔案更新 {m['last_modified'].replace(' (UTC+8)', '')}" if m else ""
+    return f'{title}（開放資料 <a href="https://data.cdc.gov.tw/dataset/{dataset}"><code>{dataset}</code></a>{when}）'
+
+
 def build_method(bt: dict, latest: dict, meta: dict, calib: dict) -> str:
     """docs/ev/method.html"""
     cov = meta["coverage"]; li = {x["key"]: x for x in latest["indicators"]}; st = latest["status"]
@@ -414,11 +421,12 @@ def build_method(bt: dict, latest: dict, meta: dict, calib: dict) -> str:
                                                        for k in ["ev_oe", "ev_out", "ev_rods", "ev_rods_pct"] if k in li]) +
           '<p class="source">門急診合計是疾管署判定腸病毒流行期的指標。開放資料的健保檔只有門診與住院，急診部分暫以 RODS 急診腸病毒人次代替（2026-09-19 決定），取得健保急診檔後替換。</p>')
     s2 = table(["來源", "內容", "粒度", "完整週範圍"], [
-        ["健保門診及住院就診人次統計－腸病毒（開放資料）", "腸病毒健保就診人次、健保就診總人次；門診與住院", "週 × 9 年齡層 × 22 縣市", f"{cov['nhi']['first_complete']}–{cov['nhi']['last_complete']}"],
-        ["急診傳染病監測統計－腸病毒（開放資料，RODS）", "急診腸病毒就診人次（無分母）", "週 × 5 年齡層 × 22 縣市", f"{cov['rods']['first_complete']}–{cov['rods']['last_complete']}"],
+        [od_source(cov, "hi-outpatient-emergency-visit-enteroviral-infection", "健保門診及住院就診人次統計－腸病毒"), "腸病毒健保就診人次、健保就診總人次；門診與住院（「門診」不含急診）", "週 × 9 年齡層 × 22 縣市", f"{cov['nhi']['first_complete']}–{cov['nhi']['last_complete']}"],
+        [od_source(cov, "rods-enteroviral-infection", "急診傳染病監測統計－腸病毒（RODS）"), "急診腸病毒就診人次（無分母）", "週 × 5 年齡層 × 22 縣市", f"{cov['rods']['first_complete']}–{cov['rods']['last_complete']}"],
         ["RODS 急診總人次（類流感面板 RODS_RS.csv）", "急診就診總人次，急診腸病毒% 的分母", "週 × 醫院", f"{cov['rods_total']['first']}–{cov['rods_total']['last']}"],
         ["行事曆", "學校暑假／寒假／開學前兩週（近似規則）、平日假日天數、春節", "週", "2016–2027"]]) + ul([
-        "開放資料每週自疾管署資料開放平台下載（需 TWCA 中繼憑證）；不完整週以「低於前 8 週中位數的 60%」與日曆截斷自動排除。",
+        "開放資料每週以 <a href=\"https://github.com/drhao/tcdc-openchan\">tcdc-opendata</a> 的下載腳本自疾管署資料開放平台抓取（檔案沒變就不重抓）；不完整週以「健保就診總人次低於前 8 週中位數的 60%」與日曆截斷自動排除。"
+        "最新週的健保就診總人次若低於前 4 週中位數的 85%：該週有假日或停班停課時保留，否則暫停使用並查原因。",
         f"合成指標與疾管署新聞稿公布的門急診人次比較：2024 年後差 {calib['min_diff_pct']:+.1f}% 至 {calib['max_diff_pct']:+.1f}%（平均 {calib['mean_diff_pct']:+.1f}%），2016–2023 年偏低 2–9%；校驗表見<a href=\"report.html\">報告</a>第 2 節。"])
     s3 = table(["項目", "設定"], [
         ["模型", "Google TimesFM 3.0，零樣本、未微調（MLX 後端）"],

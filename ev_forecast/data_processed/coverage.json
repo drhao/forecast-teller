@@ -3,7 +3,8 @@
     "raw_first": "201601",
     "raw_last": "202647",
     "first_complete": "201601",
-    "last_complete": "202647"
+    "last_complete": "202647",
+    "drop_check": null
   },
   "rods": {
     "raw_first": "200701",
@@ -16,6 +17,24 @@
     "last": "202647",
     "source": "influenza panel data_processed/national_weekly.parquet (RODS_RS.csv)"
   },
+  "opendata": [
+    {
+      "dataset": "hi-outpatient-emergency-visit-enteroviral-infection",
+      "url": "https://od.cdc.gov.tw/eic/NHI_EnteroviralInfection.csv",
+      "last_modified": "2026-12-01 06:17 (UTC+8)",
+      "stale": false,
+      "rows": 192980,
+      "period": "年 + 週: 2016-W01 .. 2026-W47"
+    },
+    {
+      "dataset": "rods-enteroviral-infection",
+      "url": "https://od.cdc.gov.tw/eic/RODS_EnteroviralInfection.csv",
+      "last_modified": "2026-12-01 06:17 (UTC+8)",
+      "stale": false,
+      "rows": 62332,
+      "period": "年 + 週: 2007-W01 .. 2026-W47"
+    }
+  ],
   "n_weeks": 1040,
   "age_groups_nhi": [
     "0~2",

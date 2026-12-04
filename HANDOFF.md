@@ -57,7 +57,7 @@ launchctl list | grep forecast-teller; tail -3 ~/Library/Logs/forecast-teller-de
 | 模型快取 | `~/.cache/huggingface/hub/models--google--timesfm-3.0-pytorch`（1.2 GB）。換機器時第一次載入會自動下載 |
 | PyTorch 後端 | 選配：`pip install "timesfm[torch]"`，`TimesFM3Model(backend="torch")` |
 | 本機預覽 | `.claude/launch.json` 有 `docs-site`（`python3 -m http.server 8765 --directory docs`）；頁面用 fetch 讀 JSON，必須走 HTTP |
-| 疾管署開放資料 TLS | `od.cdc.gov.tw` 憑證鏈缺 TWCA 中繼憑證，`curl` 會報 `unable to get local issuer certificate`。解法在 `ev_forecast/scripts/refresh_data.sh`：`ev_forecast/data/twca_intermediate.pem` + certifi 合成 bundle 後 `--cacert`。流感版 `scripts/refresh_data.sh` 尚未套用同一修法 |
+| 疾管署開放資料 TLS | `od.cdc.gov.tw` 憑證鏈缺 TWCA 中繼憑證，`curl` 會報 `unable to get local issuer certificate`。腸病毒自 2026-12-04 改用 `tools/tcdc-opendata/tcdc.py`（tcdc-opendata skill 的下載腳本）下載，不需自備憑證；新冠 `covid_forecast/scripts/refresh_data.sh` 仍用 `covid_forecast/data/twca_intermediate.pem` + certifi 合成 bundle 後 `--cacert` |
 | 投影片 QA | 用 PowerPoint 匯出 PDF 再以 PyMuPDF 轉圖檢查。AppleScript 直接 `open` 檔案會逾時或報 -9074（2026-10-02），改成 `open -a "Microsoft PowerPoint" 檔案` 讓系統開檔，輪詢 `get name of every presentation` 等它載入，再 `tell application id "com.microsoft.Powerpoint"` 以 HFS 路徑 `save ... as save as PDF`；開檔前先 `close every presentation saving no` |
 
 ---
@@ -263,6 +263,7 @@ forecast-teller/
 | 2026-10-01 | 登革熱：事件定義統一為最終資料閾值；面板起點拉到 2008；驗證只用固定的歷史快照，不處理資料來源斷線 |
 | 2026-10-14 | 三條每週預測頁加「未來 4 週內超過（或降到以下）閾值的機率」：`src/forecast_teller/threshold_probs.py`，以各週機率的極值近似（假設各週誤差同向）為主值、各週獨立為上界，兩者都顯示；流感用 RODS 11%、腸病毒用當年閾值、新冠用暫行進入／脫離水準（標「暫行」） |
 | 2026-10-19 | 網站改以疾病分類（總覽 + 類流感 / 新冠 / 腸病毒 / 登革熱，各有預測或預警、回測、報告、方法）；類流感搬到 `/flu/`；登革熱拆成預警、驗證報告、方法三頁；不留舊網址轉址頁 |
+| 2026-12-04 | 腸病毒改用 tcdc-opendata skill（https://github.com/drhao/tcdc-openchan）的下載腳本接開放資料；腳本以未修改副本放在 `tools/tcdc-opendata/`（附授權條款與版本），skill 更新時一併同步 |
 | 2026-10-27 | 健保等來源的最新週若驟降：有假日或已知停班停課 → 保留；沒有已知原因 → 暫停使用並查原因（資料傳輸等），不以「等滿幾天」處理；颱風停班停課日記於 `data/closures.csv` 並計入假日天數共變數 |
 
 ### 8.2 工作規則

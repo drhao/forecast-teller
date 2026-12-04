@@ -7,10 +7,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from forecast_teller.panel import detect_edges
+from forecast_teller.panel import detect_edges, drop_check
 from forecast_teller.weeks import yw_range
 
-from . import FLU_PROCESSED_DIR, PROCESSED_DIR
+from . import DATA_DIR, FLU_PROCESSED_DIR, PROCESSED_DIR
 from .io import read_nhi_ev, read_rods_ev
 from .thresholds import epidemic_flags, threshold_series
 
@@ -37,7 +37,11 @@ def _national(nhi: pd.DataFrame, rods: pd.DataFrame, rods_total: pd.Series | Non
     cov = {}
     # NHI edges from the outpatient denominator; RODS edges from the count itself (ratio 0.5) and the denominator
     s = nat["ev_out_total"].dropna(); f, l = detect_edges(s, ratio=0.6)
-    cov["nhi"] = {"raw_first": str(s.index[0]), "raw_last": str(s.index[-1]), "first_complete": f, "last_complete": l}
+    # latest week whose outpatient denominator dropped sharply: kept if it has holiday / closure days, else paused
+    flag = drop_check(s, l)
+    if flag and flag["action"] == "paused":
+        l = s.index[s.index.get_loc(l) - 1]
+    cov["nhi"] = {"raw_first": str(s.index[0]), "raw_last": str(s.index[-1]), "first_complete": f, "last_complete": l, "drop_check": flag}
     r = nat["ev_rods"].dropna(); rf, rl = detect_edges(r, ratio=0.5)
     cov["rods"] = {"raw_first": str(r.index[0]), "raw_last": str(r.index[-1]), "first_complete": rf, "last_complete": rl}
     if rods_total is not None:
@@ -81,6 +85,9 @@ def build_all(nhi_path=None, rods_path=None, out: Path | None = None) -> pd.Data
     if rods_total is not None:
         rods_total.index = rods_total.index.astype(str)
     nat, cov = _national(nhi, rods, rods_total)
+    meta = DATA_DIR / "opendata_meta.json"   # written by scripts/refresh_data.sh (tcdc-opendata fetch)
+    if meta.exists():
+        cov["opendata"] = json.loads(meta.read_text(encoding="utf-8"))
     nat.to_parquet(out / "national_weekly.parquet"); nat.to_csv(out / "national_weekly.csv", encoding="utf-8-sig")
     yws = list(nat.index)
     nf, nl = cov["nhi"]["first_complete"], cov["nhi"]["last_complete"]

@@ -30,7 +30,6 @@ dengue_ewarn/outputs/backtest/*_checkpoints/
 # ev_forecast sub-project: raw open data and large derived files stay out of git
 ev_forecast/data/*
 !ev_forecast/data/thresholds.csv
-!ev_forecast/data/twca_intermediate.pem
 ev_forecast/data_processed/*.parquet
 ev_forecast/outputs/backtest/*.parquet
 # covid_forecast sub-project: open data, NIDSS pulls and large derived files stay out of git

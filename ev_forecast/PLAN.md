@@ -207,7 +207,7 @@
 | 回測 `scripts/run_backtest.py` | suites：baselines、stats、layer1、layer2、layer3（門診）、core（門急診合計）；輸出 `outputs/backtest/{suite}_{target}_summary.csv` 與 forecasts parquet |
 | 即時預測 `scripts/forecast_now.py` | 單變量／聯合；輸出含行事曆旗標的 `outputs/latest/latest_forecast*.csv` 與圖 |
 | 網站 `site.py` + `scripts/build_site.py` | `docs/ev/{index,backtest,report}.html` 與 `docs/ev/data/*.json`；每週頁開頭為規則產生的敘事（趨勢、閾值狀態、達閾值機率、行事曆因素、RODS 代替急診的校驗說明） |
-| 下載 `scripts/refresh_data.sh` | 含 TWCA 中繼憑證 bundle；`scripts/weekly_update.sh [--push]` 一次跑完 |
+| 下載 `scripts/refresh_data.sh` | 2026-12-04 起改用 tcdc-opendata skill 的下載腳本（`tools/tcdc-opendata/tcdc.py`，https://github.com/drhao/tcdc-openchan 的未修改副本）：條件式下載、檔案更新時間寫入 `data/opendata_meta.json` → `coverage.json['opendata']`，方法與報告頁的資料來源表列出資料集連結與檔案更新時間；不再需要 TWCA 憑證 bundle。面板對健保就診總人次加最新週驟降檢查（`forecast_teller.panel.drop_check`）。`scripts/weekly_update.sh [--push]` 一次跑完 |
 
 ---
 
