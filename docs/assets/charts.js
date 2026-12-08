@@ -46,7 +46,21 @@
         const y = scales.y.getPixelForValue(l.at); if (!isFinite(y)) return;
         ctx.save(); ctx.strokeStyle = l.color || N[400]; ctx.setLineDash(l.dash || [4, 4]); ctx.lineWidth = l.width || 1.5;
         ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
-        if (l.label) { ctx.fillStyle = l.color || N[600]; ctx.font = `11px ${FONT}`; ctx.textAlign = 'right'; ctx.fillText(l.label, right - 4, y - 5); }
+        if (l.label) {
+          ctx.fillStyle = l.color || N[600];
+          ctx.font = `11px ${FONT}`;
+          if (l.labelBelow) {
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            // Keep the threshold value, unit and year together on compact charts.
+            const lines = ctx.measureText(l.label).width > (right - left) * 0.45
+              ? l.label.split(/ (?=\d)/) : [l.label];
+            lines.forEach((line, i) => ctx.fillText(line, left + 4, y + 3 + i * 13));
+          } else {
+            ctx.textAlign = 'right';
+            ctx.fillText(l.label, right - 4, y - 5);
+          }
+        }
         ctx.restore();
       });
     }
@@ -87,7 +101,7 @@
     const vertical = [{at: originIdx, label: 'Forecast origin ' + d.origin_date, color: N[500]}];
     cnyIdx.forEach(i => vertical.push({at: i, label: 'Lunar New Year week', color: '#A8821F', dash: [2, 3], row: 1}));
     // 警戒/流行閾值線：1.5px 紅色虛線（指引 02-line-chart），只在有閾值的指標出現
-    const horizontal = opt.threshold != null ? [{at: opt.threshold, label: opt.thresholdLabel || `Epidemic threshold ${opt.threshold}%`, color: opt.thresholdColor || ACCENT.alert, dash: [6, 4], width: 1.5}] : [];
+    const horizontal = opt.threshold != null ? [{at: opt.threshold, label: opt.thresholdLabel || `Epidemic threshold ${opt.threshold}%`, labelBelow: opt.thresholdLabelBelow, color: opt.thresholdColor || ACCENT.alert, dash: [6, 4], width: 1.5}] : [];
     return new Chart(canvas, {
       type: 'line', data: {labels, datasets},
       options: {

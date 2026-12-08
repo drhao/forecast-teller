@@ -58,7 +58,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const L = all[i]; if (!L) return; const m = c.pick(L);
     const thr = c.key === 'ev' ? m.threshold : (c.key === 'covid' ? m.level : null);
     EPI.fanChart(document.getElementById('mini-' + c.key), m, {unit: m.unit, decimals: m.decimals, historyWeeks: 26, threshold: thr,
-      thresholdLabel: c.key === 'ev' ? m.threshold_label : (c.key === 'covid' ? m.level_label : null), thresholdColor: c.key === 'covid' ? '#9AA3A8' : undefined});
+      thresholdLabel: c.key === 'ev' ? m.threshold_label : (c.key === 'covid' ? m.level_label : null),
+      thresholdLabelBelow: c.key === 'ev', thresholdColor: c.key === 'covid' ? '#9AA3A8' : undefined});
   });
   const gen = [flu, covid, ev].map((L, i) => L ? `${DZ[i].name} ${L.generated_at.replace('T', ' ').slice(0, 16)}` : null).filter(Boolean);
   document.getElementById('foot-note').textContent = 'Latest run for each disease: ' + gen.join('; ') + '. For influenza-like illness, the "within 4 weeks" probability uses RODS ED ILI% against the 11% epidemic threshold; for COVID-19 it uses the provisional entry/exit levels.';
