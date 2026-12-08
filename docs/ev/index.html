@@ -1,62 +1,62 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>預測 · 腸病毒 · 台灣重點傳染病預測</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forecast · Enterovirus · Infectious Disease Forecasts for Taiwan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/epi.css?v=nav2">
+<link rel="stylesheet" href="../assets/epi.css?v=en1">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="../assets/charts.js?v=nav2" defer></script>
+<script src="../assets/charts.js?v=en1" defer></script>
 </head><body>
 <header class="masthead" data-disease="ev" data-page="forecast"></header>
-<script src="../assets/nav.js?v=nav2"></script>
+<script src="../assets/nav.js?v=en1"></script>
 <main>
   <div class="hero-kicker">Weekly forecast</div>
-  <h1 class="page-title">未來 4 週腸病毒疫情預測 <em id="origin-title"></em></h1>
-  <p class="lead">以 Google TimesFM 3.0 零樣本時間序列基礎模型，對腸病毒門急診就診人次（健保門診 + RODS 急診）與相關指標做每週滾動預測；紅色虛線為當年流行閾值。實線為觀測值，虛線為預測中位數，淺綠帶為 60% 與 80% 預測區間；預測起點為各指標最新的完整申報週。</p>
+  <h1 class="page-title">4-week enterovirus forecast <em id="origin-title"></em></h1>
+  <p class="lead">Weekly rolling forecasts with Google TimesFM 3.0, a zero-shot time-series foundation model, of enterovirus outpatient + ED visits (NHI outpatient + RODS ED) and related indicators; the red dashed line is the epidemic threshold for the year. Solid lines are observations, dashed lines are forecast medians, and the light green bands are the 60% and 80% prediction intervals; the forecast origin is the latest complete reporting week for each indicator.</p>
   <div class="meta-strip" id="meta-strip"></div>
 
   <section class="brief" id="brief">
     <div class="brief-headline" id="brief-headline"></div>
     <div class="grid-2">
-      <div class="card"><h3>目前疫情趨勢</h3><div class="sub" id="brief-current-sub"></div><ul class="findings brief-list" id="brief-current"></ul></div>
-      <div class="card"><h3>模型對未來 4 週的判讀</h3><div class="sub">依預測中位數與 9 個分位數推得；機率為 80% 區間內插的近似值</div><ul class="findings brief-list" id="brief-outlook"></ul><ul class="brief-caveats" id="brief-caveats"></ul></div>
+      <div class="card"><h3>Current trend</h3><div class="sub" id="brief-current-sub"></div><ul class="findings brief-list" id="brief-current"></ul></div>
+      <div class="card"><h3>Model outlook for the next 4 weeks</h3><div class="sub">Derived from the forecast median and 9 quantiles; probabilities are approximations interpolated within the 80% interval</div><ul class="findings brief-list" id="brief-outlook"></ul><ul class="brief-caveats" id="brief-caveats"></ul></div>
     </div>
   </section>
 
   <div class="kpi-strip" id="kpi-strip"></div>
 
   <section>
-    <div class="section-head"><span class="section-num">01</span><h2>門急診合計（流行期指標）與三項指標的 4 週預測</h2><span class="en">Fan charts · 60% / 80% prediction intervals</span></div>
+    <div class="section-head"><span class="section-num">01</span><h2>4-week forecasts: outpatient + ED (epidemic-period indicator) and three indicators</h2><span class="en">Fan charts · 60% / 80% prediction intervals</span></div>
     <div id="fan-primary"></div>
-    <div class="controls"><div><label>歷史範圍</label><span class="seg-group" id="hist-group"><button class="seg-btn active" data-weeks="40">最近 40 週</button><button class="seg-btn" data-weeks="78">最近 1.5 年</button><button class="seg-btn" data-weeks="130">最近 2.5 年</button></span></div><div style="font-size:12px;color:var(--n-500)">實線 = 觀測值；虛線 = 預測中位數；淺綠帶 = 60%（深）與 80%（淺）預測區間；灰色虛直線 = 預測起點</div></div>
+    <div class="controls"><div><label>History</label><span class="seg-group" id="hist-group"><button class="seg-btn active" data-weeks="40">Last 40 weeks</button><button class="seg-btn" data-weeks="78">Last 1.5 years</button><button class="seg-btn" data-weeks="130">Last 2.5 years</button></span></div><div style="font-size:12px;color:var(--n-500)">Solid line = observed; dashed line = forecast median; light green bands = 60% (darker) and 80% (lighter) prediction intervals; grey dashed vertical line = forecast origin</div></div>
     <div class="grid-2" id="fan-grid"></div>
     <p class="note" id="cny-note" hidden></p>
   </section>
 
   <section>
-    <div class="section-head"><span class="section-num">02</span><h2>預測數值表</h2><span class="en">Median and quantiles</span></div>
+    <div class="section-head"><span class="section-num">02</span><h2>Forecast values</h2><span class="en">Median and quantiles</span></div>
     <div class="tbl-wrap"><table class="tbl forecast-table" id="forecast-table"></table></div>
-    <p class="source">q10–q90 為分位數；80% 預測區間 = q10–q90，60% = q20–q80。「實際」欄只在該週申報已完整時顯示，可用來事後驗證。</p>
+    <p class="source">q10–q90 are quantiles; 80% prediction interval = q10–q90, 60% = q20–q80. The "Actual" column is shown only once reporting for that week is complete, for after-the-fact verification.</p>
   </section>
 
-  <p class="note">模型設定、資料來源、閾值與流行期規則、預測輸出的讀法與限制，見<a href="method.html">方法</a>；回測成績見<a href="backtest.html">回測</a>，完整解讀見<a href="report.html">報告</a>。</p>
+  <p class="note">Model settings, data sources, thresholds and epidemic-period rules, and how to read and the limitations of the forecasts are on the <a href="method.html">Methods</a> page; backtest results are on <a href="backtest.html">Backtest</a> and the full interpretation is in the <a href="report.html">Report</a>.</p>
 </main>
 <footer class="site-footer" id="footer"></footer>
 <script>
-const fmt = (v, d = 0) => (v == null) ? '—' : Number(v).toLocaleString('zh-TW', {minimumFractionDigits: d, maximumFractionDigits: d});
+const fmt = (v, d = 0) => (v == null) ? '—' : Number(v).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
 document.addEventListener('DOMContentLoaded', async () => {
   const [latest, meta] = await Promise.all([fetch('data/latest.json').then(r => r.json()), fetch('data/meta.json').then(r => r.json())]);
   const inds = latest.indicators;
   const main = inds.find(i => i.key === 'ev_oe');
-  document.getElementById('origin-title').textContent = `（起點 ${main.origin_yw}，${main.origin_date} 當週）`;
+  document.getElementById('origin-title').textContent = `(origin ${main.origin_yw}, week of ${main.origin_date})`;
   document.getElementById('meta-strip').innerHTML =
-    `<span>資料截止（完整週）：<b>健保門診 ${meta.coverage.nhi.last_complete}</b> · RODS 急診 ${meta.coverage.rods.last_complete}</span><span>流行閾值：<b>${Object.entries(meta.thresholds_by_year).slice(-1).map(([y, v]) => y + ' 年 ' + fmt(v) + ' 人次')[0]}</b>（${latest.status.in_period ? '目前處於流行期' : '目前未進入流行期'}）</span>` +
-    `<span>模型：<b>${meta.model.name}</b>（${meta.model.checkpoint}）</span><span>產生時間：<b>${meta.generated_at.replace('T', ' ').slice(0, 16)}</b></span>`;
+    `<span>Data through (complete weeks): <b>NHI outpatient ${meta.coverage.nhi.last_complete}</b> · RODS ED ${meta.coverage.rods.last_complete}</span><span>Epidemic threshold: <b>${Object.entries(meta.thresholds_by_year).slice(-1).map(([y, v]) => y + ': ' + fmt(v) + ' visits')[0]}</b> (${latest.status.in_period ? 'currently in an epidemic period' : 'currently not in an epidemic period'})</span>` +
+    `<span>Model: <b>${meta.model.name}</b> (${meta.model.checkpoint})</span><span>Generated: <b>${meta.generated_at.replace('T', ' ').slice(0, 16)}</b></span>`;
 
   // narrative brief (rule-generated in scripts/build_site.py)
   const n = latest.narrative;
   if (n) {
     document.getElementById('brief-headline').textContent = n.headline;
-    document.getElementById('brief-current-sub').textContent = `資料至 ${n.origin_yw}（${n.origin_date} 起的一週）`;
+    document.getElementById('brief-current-sub').textContent = `Data through ${n.origin_yw} (week starting ${n.origin_date})`;
     const fill = (id, items) => { const ul = document.getElementById(id); items.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); }); };
     fill('brief-current', n.current); fill('brief-outlook', n.outlook); fill('brief-caveats', n.caveats);
   } else { document.getElementById('brief').hidden = true; }
@@ -68,43 +68,43 @@ document.addEventListener('DOMContentLoaded', async () => {
     const ch = (f1.median - last) / last * 100; const arrow = ch > 1 ? '↑' : (ch < -1 ? '↓' : '→');
     const verified = f1.observed != null;
     kpi.insertAdjacentHTML('beforeend', `<div class="kpi"><div class="label">${ind.short} · ${f1.yw}</div>
-      <div class="value">${fmt(f1.median, d)}<small>${ind.unit}</small>${f1.cny ? '<span class="badge cny">春節週</span>' : ''}${verified ? '<span class="badge verified">已驗證</span>' : ''}${ind.threshold != null && f1.median >= ind.threshold ? `<span class="badge alert">高於${ind.threshold_label}</span>` : ''}</div>
-      <div class="sub">80% 區間 ${fmt(f1.q10, d)} – ${fmt(f1.q90, d)}</div>
-      <div class="delta"><span class="arrow">${arrow}</span> 相對起點週 ${fmt(last, d)}${ind.threshold != null && last >= ind.threshold ? '（已高於閾值）' : ''}：${ch >= 0 ? '+' : ''}${ch.toFixed(1)}%${verified ? `，實際 ${fmt(f1.observed, d)}` : ''}</div></div>`);
+      <div class="value">${fmt(f1.median, d)}<small>${ind.unit}</small>${f1.cny ? '<span class="badge cny">LNY week</span>' : ''}${verified ? '<span class="badge verified">Verified</span>' : ''}${ind.threshold != null && f1.median >= ind.threshold ? `<span class="badge alert">≥ ${ind.threshold_label}</span>` : ''}</div>
+      <div class="sub">80% interval ${fmt(f1.q10, d)} – ${fmt(f1.q90, d)}</div>
+      <div class="delta"><span class="arrow">${arrow}</span> vs origin week ${fmt(last, d)}${ind.threshold != null && last >= ind.threshold ? ' (already above threshold)' : ''}: ${ch >= 0 ? '+' : ''}${ch.toFixed(1)}%${verified ? `, actual ${fmt(f1.observed, d)}` : ''}</div></div>`);
   });
 
 
   // threshold-crossing probability over the horizon (forecast_teller.threshold_probs)
   const to = latest.threshold_outlook;
-  if (to) kpi.insertAdjacentHTML('beforeend', `<div class="kpi"><div class="label">${to.label}${to.provisional ? '（暫行）' : ''}</div>
+  if (to) kpi.insertAdjacentHTML('beforeend', `<div class="kpi"><div class="label">${to.label}${to.provisional ? ' (provisional)' : ''}</div>
       <div class="value">${Math.round(to.p * 100)}<small>%</small></div>
-      <div class="sub">各週 ${to.by_h.map(p => Math.round(p * 100) + '%').join(' / ')}（${to.event === 'exceed' ? '超過' : '維持其上'}）</div>
-      <div class="delta">各週同向近似；若各週獨立約 ${Math.round(to.p_indep * 100)}%${to.first_week ? '；中位數最快 ' + to.first_week + ' 當週' : ''}</div></div>`);
+      <div class="sub">By week ${to.by_h.map(p => Math.round(p * 100) + '%').join(' / ')} (${to.event === 'exceed' ? 'exceed' : 'stay above'})</div>
+      <div class="delta">Comonotonic approximation; about ${Math.round(to.p_indep * 100)}% if weeks were independent${to.first_week ? '; median crosses earliest in week ' + to.first_week : ''}</div></div>`);
 
   // fan charts (history window switchable; one control row above the grid)
   const grid = document.getElementById('fan-grid'); const fans = {};
   const prim = inds[0]; const rest = inds.slice(1);
-  document.getElementById('fan-primary').innerHTML = `<div class="card wide"><h3>${prim.label}</h3><div class="sub">${prim.config}　·　起點 ${prim.origin_yw}（${prim.origin_date}）　·　紅色虛線 = ${prim.threshold_label}</div>
-      <div class="chart-box tall"><canvas id="fan-${prim.key}" role="img" aria-label="${prim.label}：未來 4 週預測中位數 ${prim.forecast.map(f => fmt(f.median, 0)).join('、')}"></canvas></div>
-      <p class="source">資料來源：${prim.source}。歷史值為門診與 RODS 急診觀測值相加；預測為聯合預測直接對合計序列所做。${latest.status.rule}</p></div>`;
+  document.getElementById('fan-primary').innerHTML = `<div class="card wide"><h3>${prim.label}</h3><div class="sub">${prim.config} · origin ${prim.origin_yw} (${prim.origin_date}) · red dashed line = ${prim.threshold_label}</div>
+      <div class="chart-box tall"><canvas id="fan-${prim.key}" role="img" aria-label="${prim.label}: 4-week forecast medians ${prim.forecast.map(f => fmt(f.median, 0)).join(', ')}"></canvas></div>
+      <p class="source">Source: ${prim.source}. History is the sum of observed outpatient and RODS ED visits; the joint forecast is made directly on the combined series. ${latest.status.rule}</p></div>`;
   rest.forEach(ind => {
     const id = 'fan-' + ind.key;
-    grid.insertAdjacentHTML('beforeend', `<div class="card"><h3>${ind.label}</h3><div class="sub">${ind.config}　·　起點 ${ind.origin_yw}（${ind.origin_date}）${ind.threshold != null ? `　·　紅色虛線 = ${ind.threshold_label}` : ''}</div>
-      <div class="chart-box"><canvas id="${id}" role="img" aria-label="${ind.label}：未來 4 週預測中位數 ${ind.forecast.map(f => fmt(f.median, ind.decimals)).join('、')}"></canvas></div>
-      <p class="source">資料來源：${ind.source}。觀測段不畫區間；預測段虛線為中位數。</p></div>`);
+    grid.insertAdjacentHTML('beforeend', `<div class="card"><h3>${ind.label}</h3><div class="sub">${ind.config} · origin ${ind.origin_yw} (${ind.origin_date})${ind.threshold != null ? ` · red dashed line = ${ind.threshold_label}` : ''}</div>
+      <div class="chart-box"><canvas id="${id}" role="img" aria-label="${ind.label}: 4-week forecast medians ${ind.forecast.map(f => fmt(f.median, ind.decimals)).join(', ')}"></canvas></div>
+      <p class="source">Source: ${ind.source}. No interval is drawn for the observed segment; the dashed line in the forecast segment is the median.</p></div>`);
   });
   const drawFans = weeks => inds.forEach(ind => { const id = 'fan-' + ind.key; if (fans[id]) fans[id].destroy(); fans[id] = EPI.fanChart(document.getElementById(id), ind, {unit: ind.unit, decimals: ind.decimals, historyWeeks: weeks, threshold: ind.threshold, thresholdLabel: ind.threshold_label}); });
   drawFans(40);
   const hg = document.getElementById('hist-group');
   hg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { hg.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b)); drawFans(Number(b.dataset.weeks)); }));
-  const calWeeks = prim.forecast.filter(f => f.cny || f.summer_break || f.winter_break || f.reopen || f.holiday_days).map(f => `${f.yw}（${[f.cny ? '春節' : '', f.summer_break ? '暑假' : '', f.winter_break ? '寒假' : '', f.reopen ? '開學前兩週' : '', f.holiday_days ? '平日假日 ' + f.holiday_days + ' 天' : ''].filter(Boolean).join('、')}）`);
-  if (calWeeks.length) { const n = document.getElementById('cny-note'); n.hidden = false; n.textContent = `預測範圍內的行事曆因素：${calWeeks.join('；')}。模型以學校行事曆與假日天數共變數納入這些效果。`; }
+  const calWeeks = prim.forecast.filter(f => f.cny || f.summer_break || f.winter_break || f.reopen || f.holiday_days).map(f => `${f.yw} (${[f.cny ? 'LNY' : '', f.summer_break ? 'summer break' : '', f.winter_break ? 'winter break' : '', f.reopen ? 'first two weeks of term' : '', f.holiday_days ? f.holiday_days + ' weekday holiday' + (f.holiday_days > 1 ? 's' : '') : ''].filter(Boolean).join(', ')})`);
+  if (calWeeks.length) { const n = document.getElementById('cny-note'); n.hidden = false; n.textContent = `Calendar factors within the forecast range: ${calWeeks.join('; ')}. The model captures these effects through the school-calendar and holiday-days covariates.`; }
 
   // table
   const tbl = document.getElementById('forecast-table');
-  tbl.innerHTML = `<thead><tr><th>指標</th><th>起點週</th><th>目標週</th><th>週起始日</th><th class="num">h</th><th class="num">中位數</th><th class="num">q10</th><th class="num">q20</th><th class="num">q80</th><th class="num">q90</th><th class="num">實際</th></tr></thead><tbody>` +
-    inds.flatMap(ind => ind.forecast.map(f => `<tr>${ind.key === 'ev_oe' ? '<td><b>' + ind.short + '</b></td>' : '<td>' + ind.short + '</td>'}<td>${ind.origin_yw}</td><td>${f.yw}${f.cny ? ' <span class="badge cny">春節</span>' : ''}</td><td>${f.date}</td><td class="num">${f.h}</td><td class="num"><b>${fmt(f.median, ind.decimals)}</b></td><td class="num">${fmt(f.q10, ind.decimals)}</td><td class="num">${fmt(f.q20, ind.decimals)}</td><td class="num">${fmt(f.q80, ind.decimals)}</td><td class="num">${fmt(f.q90, ind.decimals)}</td><td class="num">${f.observed != null ? fmt(f.observed, ind.decimals) : '—'}</td></tr>`)).join('') + '</tbody>';
-  document.getElementById('footer').textContent = `資料：疾病管制署資料開放平台（健保門診腸病毒、RODS 急診腸病毒）。模型：${meta.model.checkpoint}，授權 ${meta.model.license}。圖表依《疫情資料視覺化指引》v1.1。產生時間 ${meta.generated_at}。`;
+  tbl.innerHTML = `<thead><tr><th>Indicator</th><th>Origin week</th><th>Target week</th><th>Week start</th><th class="num">h</th><th class="num">Median</th><th class="num">q10</th><th class="num">q20</th><th class="num">q80</th><th class="num">q90</th><th class="num">Actual</th></tr></thead><tbody>` +
+    inds.flatMap(ind => ind.forecast.map(f => `<tr>${ind.key === 'ev_oe' ? '<td><b>' + ind.short + '</b></td>' : '<td>' + ind.short + '</td>'}<td>${ind.origin_yw}</td><td>${f.yw}${f.cny ? ' <span class="badge cny">LNY</span>' : ''}</td><td>${f.date}</td><td class="num">${f.h}</td><td class="num"><b>${fmt(f.median, ind.decimals)}</b></td><td class="num">${fmt(f.q10, ind.decimals)}</td><td class="num">${fmt(f.q20, ind.decimals)}</td><td class="num">${fmt(f.q80, ind.decimals)}</td><td class="num">${fmt(f.q90, ind.decimals)}</td><td class="num">${f.observed != null ? fmt(f.observed, ind.decimals) : '—'}</td></tr>`)).join('') + '</tbody>';
+  document.getElementById('footer').textContent = `Data: Taiwan CDC Open Data Portal (NHI outpatient enterovirus, RODS ED enterovirus). Model: ${meta.model.checkpoint}, license ${meta.model.license}. Charts follow the Epidemic Data Visualization Guide v1.1. Generated ${meta.generated_at}.`;
 });
 </script>
 </body></html>

@@ -6,7 +6,7 @@
    "raw_last": "202647",
    "first_complete": "202127",
    "last_complete": "202647",
-   "source": "開放資料 NHI_COVID-19.csv（門診、住院）"
+   "source": "Open data NHI_COVID-19.csv (outpatient, inpatient)"
   },
   "rods": {
    "raw_first": "202220",
@@ -14,7 +14,7 @@
    "first_complete": "202235",
    "last_complete": "202647",
    "gate": "nhi",
-   "source": "開放資料 RODS_COVID-19.csv"
+   "source": "Open data RODS_COVID-19.csv"
   },
   "nidss": {
    "raw_first": "202127",
@@ -22,7 +22,7 @@
    "first_complete": "202128",
    "last_complete": "202647",
    "gate": "nhi",
-   "source": "NIDSS 傳染病統計資料查詢系統 健保門急診（disease=11）"
+   "source": "NIDSS infectious disease statistics, NHI outpatient and ED visits (disease=11)"
   },
   "severe": {
    "raw_first": "202434",
@@ -30,7 +30,7 @@
    "first_complete": "202435",
    "last_complete": "202635",
    "lag_weeks": 3,
-   "source": "開放資料 aagstable-weekly-19sc 新冠併發重症（發病週；2024/9/1 新病例定義）"
+   "source": "Open data aagstable-weekly-19sc, severe complicated COVID-19 (by onset week; new case definition from 2024/9/1)"
   },
   "resp": {
    "first": "202502",
@@ -45,7 +45,7 @@
     "last_modified": "2026-12-01 06:17 (UTC+8)",
     "stale": false,
     "rows": 95445,
-    "period": "年 + 週: 2021-W27 .. 2026-W47"
+    "period": "Year + week: 2021-W27 .. 2026-W47"
    },
    {
     "dataset": "rods-covid-19",
@@ -53,7 +53,7 @@
     "last_modified": "2026-12-01 06:17 (UTC+8)",
     "stale": false,
     "rows": 14557,
-    "period": "年 + 週: 2022-W20 .. 2026-W47"
+    "period": "Year + week: 2022-W20 .. 2026-W47"
    },
    {
     "dataset": "aagstable-weekly-19sc",
@@ -61,16 +61,16 @@
     "last_modified": "2026-12-04 08:16 (UTC+8)",
     "stale": false,
     "rows": 2830,
-    "period": "發病年份 + 發病週別: 2024-W34 .. 2026-W48"
+    "period": "Onset year + onset week: 2024-W34 .. 2026-W48"
    }
   ],
   "regions": [
-   "台北區",
-   "北區",
-   "中區",
-   "南區",
-   "高屏區",
-   "東區"
+   "Taipei region",
+   "Northern region",
+   "Central region",
+   "Southern region",
+   "Kaohsiung–Pingtung region",
+   "Eastern region"
   ],
   "n_weeks": 309,
   "age_groups_nhi": [
@@ -82,7 +82,7 @@
    "3~6",
    "65+",
    "7~12",
-   "不詳"
+   "Unknown"
   ],
   "age_groups_rods": [
    "0~6",
@@ -180,11 +180,11 @@
  "model": {
   "name": "TimesFM 3.0",
   "checkpoint": "google/timesfm-3.0-pytorch",
-  "license": "timesfm-non-commercial-license-v1.0（非商業、非生產用途）"
+  "license": "timesfm-non-commercial-license-v1.0 (non-commercial, non-production use)"
  },
  "best_config": "tfm_cov_hol",
- "best_label": "TimesFM + 假日天數",
- "rule": "暫行規則（待確認）：門急診就診人次連續 3 週上升且達本波低點的 2 倍即進入流行期；進入後連續 2 週下降且低於本波峰值的一半即脫離。疾管署宣布流行期的「流行閾值」數值尚未取得，確認後改依官方閾值，網頁在此之前不畫閾值線。",
+ "best_label": "TimesFM + holiday days",
+ "rule": "Provisional rule (pending confirmation): an epidemic period starts when outpatient + ED visits rise for 3 consecutive weeks and reach 2× the trough of the current wave; it ends after 2 consecutive weekly declines to below half of the wave's peak. The numeric epidemic threshold Taiwan CDC uses to declare an epidemic period has not been obtained; once confirmed, the official threshold will replace this rule. Until then, the site does not draw a threshold line.",
  "thresholds_by_year": {
   "2026": null
  }

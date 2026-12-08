@@ -21,7 +21,7 @@
     "last_modified": "2026-12-01 06:17 (UTC+8)",
     "stale": false,
     "rows": 192980,
-    "period": "年 + 週: 2016-W01 .. 2026-W47"
+    "period": "Year + week: 2016-W01 .. 2026-W47"
    },
    {
     "dataset": "rods-enteroviral-infection",
@@ -29,7 +29,7 @@
     "last_modified": "2026-12-01 06:17 (UTC+8)",
     "stale": false,
     "rows": 62332,
-    "period": "年 + 週: 2007-W01 .. 2026-W47"
+    "period": "Year + week: 2007-W01 .. 2026-W47"
    }
   ],
   "n_weeks": 1040,
@@ -42,7 +42,7 @@
    "3~6",
    "65+",
    "7~12",
-   "不詳"
+   "Unknown"
   ],
   "age_groups_rods": [
    "0",
@@ -214,11 +214,11 @@
  "model": {
   "name": "TimesFM 3.0",
   "checkpoint": "google/timesfm-3.0-pytorch",
-  "license": "timesfm-non-commercial-license-v1.0（非商業、非生產用途）"
+  "license": "timesfm-non-commercial-license-v1.0 (non-commercial, non-production use)"
  },
  "best_config": "tfm_mv_out_rods",
- "best_label": "三變量聯合（門急診合計 + 門診 + RODS）+ 學校行事曆 + 假日",
- "rule": "單週門急診就診人次達流行閾值即進入流行期；連續 2 週低於閾值即脫離（第 2 週起視為非流行期）。閾值由疾管署每年設定，本專案依各年新聞稿記錄於 data/thresholds.csv。",
+ "best_label": "Three-variable joint (outpatient + ED, outpatient, RODS) + school calendar + holidays",
+ "rule": "An epidemic period starts in any week when outpatient + ED visits reach the epidemic threshold, and ends after 2 consecutive weeks below the threshold (non-epidemic from the 2nd week). Taiwan CDC sets the threshold each year; this project records it from each year's press releases in data/thresholds.csv.",
  "thresholds_by_year": {
   "2016": 11000.0,
   "2017": 11000.0,

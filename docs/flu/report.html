@@ -1,93 +1,93 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>報告 · 類流感 · 台灣重點傳染病預測</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Report · Influenza-like illness · Infectious Disease Forecasts for Taiwan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/epi.css?v=nav2">
+<link rel="stylesheet" href="../assets/epi.css?v=en1">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="../assets/charts.js?v=nav2" defer></script>
+<script src="../assets/charts.js?v=en1" defer></script>
 </head><body>
 <header class="masthead" data-disease="flu" data-page="report"></header>
-<script src="../assets/nav.js?v=nav2"></script>
+<script src="../assets/nav.js?v=en1"></script>
 <main class="report">
 <div class="hero-kicker">EVALUATION REPORT · 2026-12-04</div>
-<h1 class="report-title">以 TimesFM 3.0 零樣本預測台灣類流感就診：<em>回測解讀與評估</em></h1>
-<p class="lead">資料窗 2016w01–2025w53（522 週），以 2016–2017 為暖機 context，2018w01 起每週一個起點共 415 個，預測未來 1–4 週；主要決策依據為 COVID 後（2023–2025）的加權區間分數（WIS）。</p>
+<h1 class="report-title">Zero-shot forecasting of influenza-like illness visits in Taiwan with TimesFM 3.0: <em>backtest interpretation and evaluation</em></h1>
+<p class="lead">Data window 2016w01–2025w53 (522 weeks), with 2016–2017 as warm-up context and 415 weekly origins from 2018w01, forecasting 1–4 weeks ahead. The main basis for decisions is the weighted interval score (WIS) in the post-COVID period (2023–2025).</p>
 
 <div class="kpi-strip">
-  <div class="kpi"><div class="label">最佳設定 WIS（COVID 後，h=1–4）</div><div class="value">6,857</div><div class="sub">四變量聯合 + 春節 + 假日（最佳）</div></div>
-  <div class="kpi"><div class="label">相對 last-value naive</div><div class="value">−26%</div><div class="sub">1–4 週分別 −32% / −29% / −23% / −22%</div></div>
-  <div class="kpi"><div class="label">80% 預測區間涵蓋率</div><div class="value">0.82</div><div class="sub">理想值 0.80；60% 區間 0.62</div></div>
-  <div class="kpi"><div class="label">方向命中率（h=1–4）</div><div class="value">0.68</div><div class="sub">1 週前 0.69，4 週前 0.65；naive 退化為 0.45</div></div>
+  <div class="kpi"><div class="label">Best-setting WIS (post-COVID, h=1–4)</div><div class="value">6,857</div><div class="sub">Four-variable joint + LNY + holidays (best)</div></div>
+  <div class="kpi"><div class="label">vs last-value naive</div><div class="value">−26%</div><div class="sub">Weeks 1–4: −32% / −29% / −23% / −22%</div></div>
+  <div class="kpi"><div class="label">80% prediction interval coverage</div><div class="value">0.82</div><div class="sub">Ideal 0.80; 60% interval 0.62</div></div>
+  <div class="kpi"><div class="label">Direction hit rate (h=1–4)</div><div class="value">0.68</div><div class="sub">0.69 at 1 week ahead, 0.65 at 4 weeks; naive degenerates to 0.45</div></div>
 </div>
 
-<section><h2>1. 我們評估了什麼</h2>
-<p>目標序列是<strong>全國每週類流感門診就診人次</strong>（健保申報），另以全國類流感急診就診人次、RODS 急診類流感就診百分比、22 縣市與 18 年齡層做延伸驗證。模型是 Google TimesFM 3.0（330M 參數的時間序列基礎模型），<strong>零樣本、未經任何微調</strong>，逐層加入已知未來共變數（春節旗標、平日假日天數、季節相位）、過去共變數（實驗室型別、RODS、重症）與多變量聯合預測。基準模型為 last-value naive、MA3（前 3 週移動平均，2 週以上遞迴代入）、季節性 naive、AutoETS 與 Theta。</p>
-<p>評估指標：WIS（由 9 個分位數組成 4 個對稱區間加中位數，越低越好）、MAE、MAPE、MASE、80%/60% 區間涵蓋率、方向命中率、±10% 容忍帶命中率，以及閾值命中率與誤報率（門診人次以第 75 百分位 79,955 人次為閾值，RODS 急診類流感%以流行閾值 11% 為閾值）。結果分 COVID 前（2018–2019）、COVID 期（2020–2022）、COVID 後（2023–2025）三段報告，決策看 COVID 後。</p></section>
+<section><h2>1. What we evaluated</h2>
+<p>The target series is <strong>national weekly influenza-like illness (ILI) outpatient visits</strong> (NHI claims), with extended validation on national ILI ED visits, RODS ED ILI visit percentage, 22 counties/cities and 18 age groups. The model is Google TimesFM 3.0 (a 330M-parameter time-series foundation model), <strong>zero-shot with no fine-tuning</strong>, with known future covariates (Lunar New Year (LNY) flag, weekday holiday days, seasonal phase), past covariates (lab types, RODS, severe cases) and joint multivariate forecasting added layer by layer. Baselines are last-value naive, MA3 (3-week moving average, fed back recursively for 2+ weeks ahead), seasonal naive, AutoETS and Theta.</p>
+<p>Metrics: WIS (4 symmetric intervals built from 9 quantiles plus the median; lower is better), MAE, MAPE, MASE, 80%/60% interval coverage, direction hit rate, ±10% tolerance-band hit rate, and threshold hit rate and false-alarm rate (outpatient visits use the 75th percentile, 79,955 visits, as the threshold; RODS ED ILI% uses the 11% epidemic threshold). Results are reported for pre-COVID (2018–2019), COVID (2020–2022) and post-COVID (2023–2025) periods, and decisions are based on post-COVID.</p></section>
 
-<section><h2>2. 使用的資料</h2>
-<p>五個常規監測來源加上 2025 年起的社區合約實驗室檢測，全部以疾管署疫情週（週日起算）對齊成全國、縣市、年齡層三層週資料面板；回測只用 2016w01–2025w53，即時預測用到各來源最新的完整週。</p>
-<table class="tbl compact"><thead><tr><th>來源</th><th>內容</th><th>粒度</th><th>完整週範圍</th></tr></thead><tbody>
-<tr><td>健保申報 門診/住院</td><td>類流感（ICD 48X）與流感及其所致肺炎（487）就診人次、健保就診總人次</td><td>週 × 門診/住院 × 19 年齡層 × 22 縣市</td><td class='num'>200502–202647<br><span style='color:var(--n-500)'>2005-01-02 起至 2026-11-22 當週</span></td></tr><tr><td>健保申報 急診</td><td>同上，急診</td><td>週 × 年齡層 × 縣市</td><td class='num'>201601–202647<br><span style='color:var(--n-500)'>2016-01-03 起至 2026-11-22 當週</span></td></tr><tr><td>即時疫情監視及預警系統（RODS）</td><td>急診類流感就診人次、急診總人次</td><td>週 × 年齡層 × 234 家醫院</td><td class='num'>200901–202647<br><span style='color:var(--n-500)'>2008-12-28 起至 2026-11-22 當週</span></td></tr><tr><td>法定傳染病通報（NIDDS）</td><td>流感併發重症確定病例（發病週）</td><td>週 × 縣市 × 鄉鎮 × 性別 × 年齡層</td><td class='num'>200302–202643<br><span style='color:var(--n-500)'>2003-01-05 起至 2026-10-25 當週</span></td></tr><tr><td>實驗室自動通報系統（LARS）</td><td>流感 A / B / 未分型陽性數、檢驗件數（陽性率）</td><td>週 × 縣市 × 醫院</td><td class='num'>201502–202647<br><span style='color:var(--n-500)'>2015-01-11 起至 2026-11-22 當週</span></td></tr><tr><td>社區合約實驗室 呼吸道病原體 PCR（RESP_LAB）</td><td>流感、RSV、SARS-CoV-2、hMPV、副流感、鼻病毒、腺病毒、黴漿菌陽性數、總陽性率</td><td>週（全國）</td><td class='num'>202502–202645<br><span style='color:var(--n-500)'>2025-01-05 起至 2026-11-08 當週</span></td></tr>
+<section><h2>2. Data used</h2>
+<p>Five routine surveillance sources plus contracted community laboratory testing from 2025, all aligned on Taiwan CDC epidemiological weeks (starting Sunday) into a weekly panel at national, county/city and age-group levels; the backtest uses only 2016w01–2025w53, while live forecasts use each source's latest complete week.</p>
+<table class="tbl compact"><thead><tr><th>Source</th><th>Content</th><th>Granularity</th><th>Complete-week range</th></tr></thead><tbody>
+<tr><td>NHI claims, outpatient/inpatient</td><td>Visits for ILI (ICD 48X) and influenza with pneumonia (487); total NHI visits</td><td>Week × outpatient/inpatient × 19 age groups × 22 counties/cities</td><td class='num'>200502–202647<br><span style='color:var(--n-500)'>week of 2005-01-02 to week of 2026-11-22</span></td></tr><tr><td>NHI claims, ED</td><td>As above, ED</td><td>Week × age group × county/city</td><td class='num'>201601–202647<br><span style='color:var(--n-500)'>week of 2016-01-03 to week of 2026-11-22</span></td></tr><tr><td>Real-time Outbreak and Disease Surveillance (RODS)</td><td>ED ILI visits, total ED visits</td><td>Week × age group × 234 hospitals</td><td class='num'>200901–202647<br><span style='color:var(--n-500)'>week of 2008-12-28 to week of 2026-11-22</span></td></tr><tr><td>Notifiable disease reporting (NIDDS)</td><td>Confirmed severe complicated influenza cases (by onset week)</td><td>Week × county/city × township × sex × age group</td><td class='num'>200302–202643<br><span style='color:var(--n-500)'>week of 2003-01-05 to week of 2026-10-25</span></td></tr><tr><td>Laboratory Automated Reporting System (LARS)</td><td>Influenza A / B / unsubtyped positives and tests (positivity)</td><td>Week × county/city × hospital</td><td class='num'>201502–202647<br><span style='color:var(--n-500)'>week of 2015-01-11 to week of 2026-11-22</span></td></tr><tr><td>Contracted community laboratories, respiratory pathogen PCR (RESP_LAB)</td><td>Positives for influenza, RSV, SARS-CoV-2, hMPV, parainfluenza, rhinovirus, adenovirus, Mycoplasma; overall positivity</td><td>Week (national)</td><td class='num'>202502–202645<br><span style='color:var(--n-500)'>week of 2025-01-05 to week of 2026-11-08</span></td></tr>
 </tbody></table>
 <ul class="findings" style="font-size:13.5px">
-<li><strong>不完整週自動排除</strong>：各來源最後幾週若低於前 8 週中位數的 60%（重症 50%）視為申報未齊，不進入 context；重症以發病週計，再保守多排除 3 週，RESP_LAB 以檢體收件週計，多排除 1 週。</li>
-<li><strong>隱性零值</strong>：NIDDS 為病例列表彙總，沒有病例的週沒有資料列，建面板時補 0。</li>
-<li><strong>已知未來共變數</strong>：春節週旗標與每週平日假日天數來自行政機關辦公日曆（`tw_holiday.csv`，至 2026 年底）。</li>
-<li><strong>RESP_LAB（社區合約實驗室）</strong>：每週約 250 件檢體的多重 PCR 結果，涵蓋流感、RSV、SARS-CoV-2、hMPV、副流感、鼻病毒、腺病毒、黴漿菌；因 2025 年才開始，不在主回測窗內，另以 2025–2026 年的起點做「過去共變數」實驗（見第 3 節末）。</li>
+<li><strong>Incomplete weeks excluded automatically</strong>: trailing weeks of each source below 60% (severe cases: 50%) of the median of the previous 8 weeks are treated as incompletely reported and do not enter the context; severe cases are counted by onset week with a further 3 weeks excluded conservatively, and RESP_LAB is counted by specimen-receipt week with 1 extra week excluded.</li>
+<li><strong>Implicit zeros</strong>: NIDDS is aggregated from a case list, so weeks without cases have no rows; they are filled with 0 when building the panel.</li>
+<li><strong>Known future covariates</strong>: the LNY-week flag and the number of weekday holidays per week come from the government office calendar (`tw_holiday.csv`, through the end of 2026).</li>
+<li><strong>RESP_LAB (contracted community laboratories)</strong>: multiplex PCR results on about 250 specimens per week, covering influenza, RSV, SARS-CoV-2, hMPV, parainfluenza, rhinovirus, adenovirus and Mycoplasma; because it started only in 2025, it is outside the main backtest window and was tested separately as a past covariate with 2025–2026 origins (see the end of section 3).</li>
 </ul></section>
 
-<section><h2>3. 主要結果</h2>
+<section><h2>3. Main results</h2>
 <div class="two-col">
-<div class="card"><h3>各設定 WIS 依預測週數（COVID 後）</h3><div class="chart-box"><canvas id="c-wis" role="img" aria-label="最佳設定在 1 到 4 週的 WIS 均低於各基準模型"></canvas></div><p class="source">WIS 越低越好；灰色虛線為基準模型。</p></div>
-<div class="card"><h3>最佳設定 1 週前預測 vs 實際（2023–2025）</h3><div class="chart-box"><canvas id="c-ts" role="img" aria-label="1 週前預測中位數貼近實際值，80% 區間涵蓋大多數週"></canvas></div><p class="source">虛線為預測中位數，淺綠帶為 80% 預測區間。</p></div>
+<div class="card"><h3>WIS by forecast horizon for each setting (post-COVID)</h3><div class="chart-box"><canvas id="c-wis" role="img" aria-label="The best setting has lower WIS than every baseline at 1 to 4 weeks ahead"></canvas></div><p class="source">Lower WIS is better; grey dashed lines are baseline models.</p></div>
+<div class="card"><h3>Best setting, 1-week-ahead forecast vs actual (2023–2025)</h3><div class="chart-box"><canvas id="c-ts" role="img" aria-label="The 1-week-ahead median tracks the actual values closely and the 80% interval covers most weeks"></canvas></div><p class="source">Dashed line = forecast median; light green band = 80% prediction interval.</p></div>
 </div>
-<table class="tbl compact"><thead><tr><th>設定</th><th class="num">WIS</th><th class="num">相對 naive</th><th class="num">MAPE %</th><th class="num">MASE</th><th class="num">80% 涵蓋</th><th class="num">方向命中</th><th class="num">閾值命中</th></tr></thead><tbody>
-<tr class='best'><td>四變量聯合 + 春節 + 假日（最佳）</td><td class='num'>6,857</td><td class='num'>0.74</td><td class='num'>10.5</td><td class='num'>0.35</td><td class='num'>0.82</td><td class='num'>0.68</td><td class='num'>0.85</td></tr><tr class=''><td>TimesFM + 春節 + 假日（最佳單變量）</td><td class='num'>7,065</td><td class='num'>0.77</td><td class='num'>10.9</td><td class='num'>0.36</td><td class='num'>0.79</td><td class='num'>0.67</td><td class='num'>0.85</td></tr><tr class=''><td>TimesFM zero-shot（無共變數）</td><td class='num'>7,762</td><td class='num'>0.84</td><td class='num'>12.2</td><td class='num'>0.39</td><td class='num'>0.82</td><td class='num'>0.63</td><td class='num'>0.86</td></tr><tr class=''><td>AutoETS</td><td class='num'>8,861</td><td class='num'>0.96</td><td class='num'>13.5</td><td class='num'>0.44</td><td class='num'>0.79</td><td class='num'>0.42</td><td class='num'>0.81</td></tr><tr class=''><td>MA3（前 3 週移動平均）</td><td class='num'>9,746</td><td class='num'>1.06</td><td class='num'>14.0</td><td class='num'>0.46</td><td class='num'>0.62</td><td class='num'>0.43</td><td class='num'>0.80</td></tr><tr class=''><td>last-value naive</td><td class='num'>9,205</td><td class='num'>1.00</td><td class='num'>13.1</td><td class='num'>0.43</td><td class='num'>0.63</td><td class='num'>0.45</td><td class='num'>0.82</td></tr><tr class=''><td>季節性 naive（去年同週）</td><td class='num'>22,846</td><td class='num'>2.48</td><td class='num'>36.7</td><td class='num'>1.17</td><td class='num'>0.65</td><td class='num'>0.50</td><td class='num'>0.36</td></tr>
+<table class="tbl compact"><thead><tr><th>Setting</th><th class="num">WIS</th><th class="num">Rel. naive</th><th class="num">MAPE %</th><th class="num">MASE</th><th class="num">80% cov.</th><th class="num">Direction hit</th><th class="num">Threshold hit</th></tr></thead><tbody>
+<tr class='best'><td>Four-variable joint + LNY + holidays (best)</td><td class='num'>6,857</td><td class='num'>0.74</td><td class='num'>10.5</td><td class='num'>0.35</td><td class='num'>0.82</td><td class='num'>0.68</td><td class='num'>0.85</td></tr><tr class=''><td>TimesFM + LNY + holidays (best univariate)</td><td class='num'>7,065</td><td class='num'>0.77</td><td class='num'>10.9</td><td class='num'>0.36</td><td class='num'>0.79</td><td class='num'>0.67</td><td class='num'>0.85</td></tr><tr class=''><td>TimesFM zero-shot (no covariates)</td><td class='num'>7,762</td><td class='num'>0.84</td><td class='num'>12.2</td><td class='num'>0.39</td><td class='num'>0.82</td><td class='num'>0.63</td><td class='num'>0.86</td></tr><tr class=''><td>AutoETS</td><td class='num'>8,861</td><td class='num'>0.96</td><td class='num'>13.5</td><td class='num'>0.44</td><td class='num'>0.79</td><td class='num'>0.42</td><td class='num'>0.81</td></tr><tr class=''><td>MA3 (3-week moving average)</td><td class='num'>9,746</td><td class='num'>1.06</td><td class='num'>14.0</td><td class='num'>0.46</td><td class='num'>0.62</td><td class='num'>0.43</td><td class='num'>0.80</td></tr><tr class=''><td>last-value naive</td><td class='num'>9,205</td><td class='num'>1.00</td><td class='num'>13.1</td><td class='num'>0.43</td><td class='num'>0.63</td><td class='num'>0.45</td><td class='num'>0.82</td></tr><tr class=''><td>Seasonal naive (same week last year)</td><td class='num'>22,846</td><td class='num'>2.48</td><td class='num'>36.7</td><td class='num'>1.17</td><td class='num'>0.65</td><td class='num'>0.50</td><td class='num'>0.36</td></tr>
 </tbody></table>
 <ul class="findings">
-<li><strong>零樣本已勝過統計基準。</strong>不加任何共變數的 TimesFM，WIS 比 last-value naive 低 16%、比 MA3（前 3 週移動平均）低 20%、比 AutoETS 低 12%；季節性 naive 因季節位移與 COVID 斷層幾乎失效（MASE 1.17）。</li>
-<li><strong>假日天數是最有用的共變數。</strong>加入每週平日假日天數與春節旗標後，1 週前 WIS 再降約 20%；季節相位 sin/cos、log1p 轉換、對稱平均與滑動視窗都沒有幫助。</li>
-<li><strong>多變量聯合預測在較長 horizon 更好。</strong>門診 + 急診 + RODS + 重症四變量聯合加假日共變數是全部 horizon 的最佳設定，相對無共變數 zero-shot 在 1–4 週分別改善 21% / 14% / 9% / 8%。</li>
-<li><strong>校準良好。</strong>80% 區間涵蓋率 0.82、60% 涵蓋率 0.62，接近名目值；naive 的區間過窄（0.63）。</li>
-<li><strong>COVID 前也成立。</strong>2018–2019 最佳為 四變量聯合 + 季節 + 春節 + 假日，WIS 4,262，相對 naive −36%。</li>
-<li><strong>延伸驗證。</strong>全國類流感急診就診人次（健保）：最佳設定 四變量聯合 + 春節 + 假日（最佳），WIS 656，相對 naive −30%，MAPE 10.4%，80% 涵蓋率 0.81。RODS 急診類流感%：最佳 WIS 0.63 個百分點，相對 naive −12%，方向命中率 0.68，以流行閾值 11% 計的閾值命中率 0.82、誤報率 0.19。22 縣市聯合預測相對逐縣市 naive 為 0.86，18 年齡層為 0.83。</li>
+<li><strong>Zero-shot already beats the statistical baselines.</strong> TimesFM without any covariates has a WIS 16% lower than last-value naive, 20% lower than MA3 (3-week moving average) and 12% lower than AutoETS; seasonal naive almost fails because of seasonal shifts and the COVID break (MASE 1.17).</li>
+<li><strong>Holiday days are the most useful covariate.</strong> Adding weekday holiday days and the LNY flag lowers 1-week-ahead WIS by another ~20%; seasonal phase sin/cos, log1p transforms, symmetric averaging and sliding windows do not help.</li>
+<li><strong>Joint multivariate forecasting is better at longer horizons.</strong> The four-variable joint model (outpatient + ED + RODS + severe cases) with holiday covariates is the best setting at every horizon, improving on zero-shot without covariates by 21% / 14% / 9% / 8% at 1–4 weeks.</li>
+<li><strong>Well calibrated.</strong> 80% interval coverage is 0.82 and 60% coverage 0.62, close to nominal; naive intervals are too narrow (0.63).</li>
+<li><strong>Also holds before COVID.</strong> The best setting for 2018–2019 is four-variable joint + season + LNY + holidays, with WIS 4,262, −36% relative to naive.</li>
+<li><strong>Extended validation.</strong> National ILI ED visits (NHI): best setting four-variable joint + LNY + holidays (best), WIS 656, −30% relative to naive, MAPE 10.4%, 80% coverage 0.81. RODS ED ILI%: best WIS 0.63 percentage points, −12% relative to naive, direction hit rate 0.68, and against the 11% epidemic threshold a threshold hit rate of 0.82 and false-alarm rate of 0.19. Joint forecasts for 22 counties/cities score 0.86 relative to per-county naive, and 0.83 for 18 age groups.</li>
 </ul>
-<p class="note"><strong>近兩年加入社區合約實驗室 PCR（RESP_LAB）的實驗。</strong>RESP_LAB 自 2025 年起才有資料，不在主回測窗內，因此另以 2025w09–2026w32 共 78 個起點比較「同一設定加不加 RESP 過去共變數」。結果：以流感陽性數與陽性率（延遲 1 週）為過去共變數，全國類流感門診人次的 1–4 週平均 WIS 比不加共變數的同一設定高 6.5%（7,341 對 6,895），加入所有病原體高 9.2%，3 週平滑或延遲 2 週仍高 6%，併入三變量聯合預測高 2.1%；急診人次高 1.2–2.9%。同一期間 LARS 陽性數作為共變數則大致持平（−0.2% / +1.7%）。原因是該哨點每週約 250 件檢體、流感陽性約 40 件，週間波動大，且與類流感就診的相關為同步而非領先（r ≈ 0.4–0.5）。目前 RESP_LAB 保留在資料面板並用於每週頁的病原體組成判讀，不作為 TimesFM 的共變數；累積兩個以上流感季後再重新評估，或改以其流感占比作為獨立預測目標。</p></section>
+<p class="note"><strong>Experiment adding contracted community laboratory PCR (RESP_LAB) over the past two years.</strong> RESP_LAB data start only in 2025 and fall outside the main backtest window, so 78 origins from 2025w09 to 2026w32 were used to compare the same setting with and without RESP past covariates. Result: with influenza positives and positivity (1-week lag) as past covariates, the 1–4 week average WIS for national ILI outpatient visits was 6.5% higher than the same setting without covariates (7,341 vs 6,895); adding all pathogens was 9.2% higher, 3-week smoothing or a 2-week lag was still 6% higher, and adding it to the three-variable joint forecast was 2.1% higher; for ED visits it was 1.2–2.9% higher. Over the same period, LARS positives as a covariate were roughly neutral (−0.2% / +1.7%). The reason is that this sentinel tests only about 250 specimens a week with about 40 influenza positives, so week-to-week noise is large, and its correlation with ILI visits is concurrent rather than leading (r ≈ 0.4–0.5). RESP_LAB is currently kept in the data panel and used for the pathogen-composition interpretation on the weekly page, but not as a TimesFM covariate; it will be re-evaluated after two or more influenza seasons have accumulated, or its influenza share used as a separate forecast target.</p></section>
 
-<section><h2>4. 怎麼解讀</h2>
+<section><h2>4. How to interpret</h2>
 <ul class="findings">
-<li><strong>1–2 週最可靠。</strong>WIS 隨 horizon 大致線性上升（4,145 → 9,497），方向命中率從 0.69 降到 0.65。4 週以上的預測應只做規劃參考。</li>
-<li><strong>峰值偏保守。</strong>高流行週（實際值在第 75 百分位以上）中位數低估 2–8%（1→4 週）；零樣本模型不知道今年疫苗策略或流行株變化，遇到創新高的季節會慢半拍。</li>
-<li><strong>閾值警示可用但需搭配區間。</strong>以第 75 百分位為閾值，1–2 週前的命中率約 0.86–0.90、誤報率約 0.17；建議用「超過閾值的機率」（由 9 個分位數推得）而非中位數單點做警示。</li>
-<li><strong>COVID 期的分數不作決策依據。</strong>2020–2022 流感近乎消失，模型在該時期高估 4–12%，但區間涵蓋率仍在 0.75 以上。</li>
+<li><strong>1–2 weeks ahead is most reliable.</strong> WIS rises roughly linearly with horizon (4,145 → 9,497), and the direction hit rate falls from 0.69 to 0.65. Forecasts 4 or more weeks ahead should be used for planning only.</li>
+<li><strong>Peaks are underestimated.</strong> In high-activity weeks (actual values above the 75th percentile) the median is 2–8% low (1→4 weeks); a zero-shot model does not know this year's vaccine strategy or changes in circulating strains, so it lags in record-breaking seasons.</li>
+<li><strong>Threshold alerts are usable but should be paired with intervals.</strong> With the 75th percentile as the threshold, the hit rate at 1–2 weeks ahead is about 0.86–0.90 with a false-alarm rate of about 0.17; alerts should use the probability of exceeding the threshold (derived from the 9 quantiles) rather than the median alone.</li>
+<li><strong>COVID-period scores are not used for decisions.</strong> Influenza almost disappeared in 2020–2022; the model overestimated by 4–12% in that period, but interval coverage stayed above 0.75.</li>
 </ul></section>
 
-<section><h2>5. 限制與注意事項</h2>
+<section><h2>5. Limitations and caveats</h2>
 <ul class="findings">
-<li>健保申報有回補，最近 1–2 週低報；管線以「低於前 8 週中位數 60%」自動排除不完整週，正式使用時應以首報/終報比值校正。</li>
-<li>假日檔只到 2025 年底，2026 年起春節週以農曆新年日期外推、平日假日天數假設 5 天；請以官方辦公日曆表延伸後重跑。</li>
-<li>TimesFM 3.0 權重授權為非商業、非生產用途；正式上線需改用 2.5（Apache-2.0）或另取授權。</li>
-<li>回測資料窗只有十年，最早的起點僅兩季暖機；閾值以整段資料的分位數決定，帶有少量事後資訊。</li>
+<li>NHI claims are backfilled, so the latest 1–2 weeks are under-reported; the pipeline automatically excludes incomplete weeks below 60% of the median of the previous 8 weeks, and operational use should correct with first-report/final-report ratios.</li>
+<li>The holiday file runs only to the end of 2025; from 2026, the LNY week is extrapolated from the lunar new year date and weekday holiday days are assumed to be 5; extend it with the official office calendar and re-run.</li>
+<li>TimesFM 3.0 weights are licensed for non-commercial, non-production use; going live requires switching to 2.5 (Apache-2.0) or obtaining a separate license.</li>
+<li>The backtest window covers only ten years, and the earliest origins have only two seasons of warm-up; thresholds are set from quantiles of the whole data window, which carries a small amount of hindsight.</li>
 </ul></section>
 
-<section><h2>6. 建議</h2>
+<section><h2>6. Recommendations</h2>
 <ul class="findings">
-<li>每週固定流程：更新資料 → 建面板 → 以四變量聯合 + 春節 + 假日設定產出 1–4 週預測與分位數 → 發布本站。</li>
-<li>發布時同時呈現中位數、80% 區間與「超過閾值的機率」，並註明資料截止週與申報回補風險。</li>
-<li>下一步：TimesFM 與 ETS 的簡單集成、健保申報回補校正、季節峰值時間/高度的專門評估，以及微調（2.5 LoRA）是否值得。</li>
+<li>Fixed weekly pipeline: update data → build panel → produce 1–4 week forecasts and quantiles with the four-variable joint + LNY + holidays setting → publish this site.</li>
+<li>When publishing, show the median, the 80% interval and the probability of exceeding the threshold together, and state the data cut-off week and the risk of reporting backfill.</li>
+<li>Next steps: a simple TimesFM + ETS ensemble, backfill correction for NHI claims, dedicated evaluation of seasonal peak timing/height, and whether fine-tuning (2.5 LoRA) is worthwhile.</li>
 </ul></section>
 
-<section><h2>7. 最新預測摘要（起點 202647，2026-11-22 當週）</h2>
-<p>全國類流感門診就診人次未來 4 週中位數：78,542、80,489、81,838、82,671；第 1 週 80% 區間 75,136–83,296。完整內容見<a href="index.html">每週預測</a>。</p></section>
+<section><h2>7. Latest forecast summary (origin 202647, week of 2026-11-22)</h2>
+<p>National ILI outpatient visits, 4-week medians: 78,542, 80,489, 81,838, 82,671; week-1 80% interval 75,136–83,296. See the <a href="index.html">weekly forecast</a> for full details.</p></section>
 
-<footer class="report-footer">資料：疾病管制署資料開放平台（健保、RODS、NIDDS、實驗室自動通報系統（LARS））。模型：google/timesfm-3.0-pytorch（非商業授權）。產生時間 2026-12-04T15:24+08:00。圖表依《疫情資料視覺化指引》v1.1。</footer>
+<footer class="report-footer">Data: Taiwan CDC Open Data Portal (NHI, RODS, NIDDS, Laboratory Automated Reporting System (LARS)). Model: google/timesfm-3.0-pytorch (non-commercial license). Generated 2026-12-04T15:24+08:00. Charts follow the Epidemic Data Visualization Guide v1.1.</footer>
 </main>
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
   const bt = await (await fetch('data/backtest.json')).json();
   const t = bt.targets['nhi_out_ili']; const seg = t.segments.post_covid;
   const cfgs = [t.best, 'tfm_cov_cny_hol', 'tfm_expanding', 'ets', 'naive', 'snaive'];
-  EPI.linesChart(document.getElementById('c-wis'), EPI.byHorizonSeries(seg, cfgs, 'wis_by_h', bt.config_labels), {yLabel: 'WIS', xLabel: '預測週數（h）', fmt: v => v.toLocaleString('zh-TW', {maximumFractionDigits: 0})});
+  EPI.linesChart(document.getElementById('c-wis'), EPI.byHorizonSeries(seg, cfgs, 'wis_by_h', bt.config_labels), {yLabel: 'WIS', xLabel: 'Horizon (h, weeks)', fmt: v => v.toLocaleString('en-US', {maximumFractionDigits: 0})});
   EPI.backtestTsChart(document.getElementById('c-ts'), t.timeseries.h1, {unit: t.unit, decimals: t.decimals});
 });
 </script>

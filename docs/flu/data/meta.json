@@ -48,8 +48,8 @@
  "model": {
   "name": "TimesFM 3.0",
   "checkpoint": "google/timesfm-3.0-pytorch",
-  "license": "timesfm-non-commercial-license-v1.0（非商業、非生產用途）"
+  "license": "timesfm-non-commercial-license-v1.0 (non-commercial, non-production use)"
  },
  "best_config": "tfm_best_mv4_cny_hol",
- "best_label": "四變量聯合 + 春節 + 假日（最佳）"
+ "best_label": "Four-variable joint + LNY + holidays (best)"
 }
