@@ -1,38 +1,38 @@
 {
   "nhi": {
     "raw_first": "202127",
-    "raw_last": "202647",
+    "raw_last": "202649",
     "first_complete": "202127",
-    "last_complete": "202647",
+    "last_complete": "202649",
     "source": "開放資料 NHI_COVID-19.csv（門診、住院）"
   },
   "rods": {
     "raw_first": "202220",
-    "raw_last": "202647",
+    "raw_last": "202649",
     "first_complete": "202235",
-    "last_complete": "202647",
+    "last_complete": "202649",
     "gate": "nhi",
     "source": "開放資料 RODS_COVID-19.csv"
   },
   "nidss": {
     "raw_first": "202127",
-    "raw_last": "202647",
+    "raw_last": "202649",
     "first_complete": "202128",
-    "last_complete": "202647",
+    "last_complete": "202649",
     "gate": "nhi",
     "source": "NIDSS 傳染病統計資料查詢系統 健保門急診（disease=11）"
   },
   "severe": {
     "raw_first": "202434",
-    "raw_last": "202648",
+    "raw_last": "202650",
     "first_complete": "202435",
-    "last_complete": "202635",
+    "last_complete": "202646",
     "lag_weeks": 3,
     "source": "開放資料 aagstable-weekly-19sc 新冠併發重症（發病週；2024/9/1 新病例定義）"
   },
   "resp": {
     "first": "202502",
-    "last": "202645",
+    "last": "202647",
     "source": "influenza panel (RESP_LAB.csv, SARS-CoV-2 positives)"
   },
   "primary": "covid_oe",
@@ -40,26 +40,26 @@
     {
       "dataset": "hi-visit-covid-19",
       "url": "https://od.cdc.gov.tw/eic/NHI_COVID-19.csv",
-      "last_modified": "2026-12-01 06:17 (UTC+8)",
+      "last_modified": "2026-12-15 06:17 (UTC+8)",
       "stale": false,
-      "rows": 95445,
-      "period": "年 + 週: 2021-W27 .. 2026-W47"
+      "rows": 96120,
+      "period": "年 + 週: 2021-W27 .. 2026-W49"
     },
     {
       "dataset": "rods-covid-19",
       "url": "https://od.cdc.gov.tw/eic/RODS_COVID-19.csv",
-      "last_modified": "2026-12-01 06:17 (UTC+8)",
+      "last_modified": "2026-12-15 06:12 (UTC+8)",
       "stale": false,
-      "rows": 14557,
-      "period": "年 + 週: 2022-W20 .. 2026-W47"
+      "rows": 14585,
+      "period": "年 + 週: 2022-W20 .. 2026-W49"
     },
     {
       "dataset": "aagstable-weekly-19sc",
       "url": "https://od.cdc.gov.tw/eic/Weekly_Age_County_Gender_19SC.csv",
-      "last_modified": "2026-12-04 08:16 (UTC+8)",
+      "last_modified": "2026-12-16 07:09 (UTC+8)",
       "stale": false,
-      "rows": 2830,
-      "period": "發病年份 + 發病週別: 2024-W34 .. 2026-W48"
+      "rows": 2833,
+      "period": "發病年份 + 發病週別: 2024-W34 .. 2026-W49"
     }
   ],
   "regions": [
@@ -70,7 +70,7 @@
     "高屏區",
     "東區"
   ],
-  "n_weeks": 309,
+  "n_weeks": 311,
   "age_groups_nhi": [
     "0~2",
     "13~15",
