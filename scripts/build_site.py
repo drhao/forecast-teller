@@ -433,7 +433,7 @@ def build_report(bt: dict, latest: dict, meta: dict) -> str:
 <ul class="findings" style="font-size:13.5px">
 <li><strong>不完整週自動排除</strong>：各來源最後幾週若低於前 8 週中位數的 60%（重症 50%）視為申報未齊，不進入 context；重症以發病週計，再保守多排除 3 週，RESP_LAB 以檢體收件週計，多排除 1 週。</li>
 <li><strong>隱性零值</strong>：NIDDS 為病例列表彙總，沒有病例的週沒有資料列，建面板時補 0。</li>
-<li><strong>已知未來共變數</strong>：春節週旗標與每週平日假日天數來自行政機關辦公日曆（`tw_holiday.csv`，至 2026 年底）。</li>
+<li><strong>已知未來共變數</strong>：春節週旗標與每週平日假日天數來自行政機關辦公日曆（`tw_holiday.csv`，至 2027 年底）。</li>
 <li><strong>RESP_LAB（社區合約實驗室）</strong>：每週約 250 件檢體的多重 PCR 結果，涵蓋流感、RSV、SARS-CoV-2、hMPV、副流感、鼻病毒、腺病毒、黴漿菌；因 2025 年才開始，不在主回測窗內，另以 2025–2026 年的起點做「過去共變數」實驗（見第 3 節末）。</li>
 </ul></section>
 
@@ -466,7 +466,7 @@ def build_report(bt: dict, latest: dict, meta: dict) -> str:
 <section><h2>5. 限制與注意事項</h2>
 <ul class="findings">
 <li>健保申報有回補，最近 1–2 週低報；管線以「低於前 8 週中位數 60%」自動排除不完整週，正式使用時應以首報/終報比值校正。</li>
-<li>假日檔只到 2025 年底，2026 年起春節週以農曆新年日期外推、平日假日天數假設 5 天；請以官方辦公日曆表延伸後重跑。</li>
+<li>假日檔到 2027 年底，2028 年起春節週以農曆新年日期外推、平日假日天數假設 5 天；請以官方辦公日曆表延伸後重跑。</li>
 <li>TimesFM 3.0 權重授權為非商業、非生產用途；正式上線需改用 2.5（Apache-2.0）或另取授權。</li>
 <li>回測資料窗只有十年，最早的起點僅兩季暖機；閾值以整段資料的分位數決定，帶有少量事後資訊。</li>
 </ul></section>
@@ -516,7 +516,7 @@ document.addEventListener('DOMContentLoaded', async () => {{
 <ul class="findings" style="font-size:13.5px">
 <li><strong>Incomplete weeks excluded automatically</strong>: trailing weeks of each source below 60% (severe cases: 50%) of the median of the previous 8 weeks are treated as incompletely reported and do not enter the context; severe cases are counted by onset week with a further 3 weeks excluded conservatively, and RESP_LAB is counted by specimen-receipt week with 1 extra week excluded.</li>
 <li><strong>Implicit zeros</strong>: NIDDS is aggregated from a case list, so weeks without cases have no rows; they are filled with 0 when building the panel.</li>
-<li><strong>Known future covariates</strong>: the LNY-week flag and the number of weekday holidays per week come from the government office calendar (`tw_holiday.csv`, through the end of 2026).</li>
+<li><strong>Known future covariates</strong>: the LNY-week flag and the number of weekday holidays per week come from the government office calendar (`tw_holiday.csv`, through the end of 2027).</li>
 <li><strong>RESP_LAB (contracted community laboratories)</strong>: multiplex PCR results on about 250 specimens per week, covering influenza, RSV, SARS-CoV-2, hMPV, parainfluenza, rhinovirus, adenovirus and Mycoplasma; because it started only in 2025, it is outside the main backtest window and was tested separately as a past covariate with 2025–2026 origins (see the end of section 3).</li>
 </ul></section>
 
@@ -549,7 +549,7 @@ document.addEventListener('DOMContentLoaded', async () => {{
 <section><h2>5. Limitations and caveats</h2>
 <ul class="findings">
 <li>NHI claims are backfilled, so the latest 1–2 weeks are under-reported; the pipeline automatically excludes incomplete weeks below 60% of the median of the previous 8 weeks, and operational use should correct with first-report/final-report ratios.</li>
-<li>The holiday file runs only to the end of 2025; from 2026, the LNY week is extrapolated from the lunar new year date and weekday holiday days are assumed to be 5; extend it with the official office calendar and re-run.</li>
+<li>The holiday file runs to the end of 2027; from 2028, the LNY week is extrapolated from the lunar new year date and weekday holiday days are assumed to be 5; extend it with the official office calendar and re-run.</li>
 <li>TimesFM 3.0 weights are licensed for non-commercial, non-production use; going live requires switching to 2.5 (Apache-2.0) or obtaining a separate license.</li>
 <li>The backtest window covers only ten years, and the earliest origins have only two seasons of warm-up; thresholds are set from quantiles of the whole data window, which carries a small amount of hindsight.</li>
 </ul></section>

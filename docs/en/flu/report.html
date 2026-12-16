@@ -32,7 +32,7 @@
 <ul class="findings" style="font-size:13.5px">
 <li><strong>Incomplete weeks excluded automatically</strong>: trailing weeks of each source below 60% (severe cases: 50%) of the median of the previous 8 weeks are treated as incompletely reported and do not enter the context; severe cases are counted by onset week with a further 3 weeks excluded conservatively, and RESP_LAB is counted by specimen-receipt week with 1 extra week excluded.</li>
 <li><strong>Implicit zeros</strong>: NIDDS is aggregated from a case list, so weeks without cases have no rows; they are filled with 0 when building the panel.</li>
-<li><strong>Known future covariates</strong>: the LNY-week flag and the number of weekday holidays per week come from the government office calendar (`tw_holiday.csv`, through the end of 2026).</li>
+<li><strong>Known future covariates</strong>: the LNY-week flag and the number of weekday holidays per week come from the government office calendar (`tw_holiday.csv`, through the end of 2027).</li>
 <li><strong>RESP_LAB (contracted community laboratories)</strong>: multiplex PCR results on about 250 specimens per week, covering influenza, RSV, SARS-CoV-2, hMPV, parainfluenza, rhinovirus, adenovirus and Mycoplasma; because it started only in 2025, it is outside the main backtest window and was tested separately as a past covariate with 2025–2026 origins (see the end of section 3).</li>
 </ul></section>
 
@@ -65,7 +65,7 @@
 <section><h2>5. Limitations and caveats</h2>
 <ul class="findings">
 <li>NHI claims are backfilled, so the latest 1–2 weeks are under-reported; the pipeline automatically excludes incomplete weeks below 60% of the median of the previous 8 weeks, and operational use should correct with first-report/final-report ratios.</li>
-<li>The holiday file runs only to the end of 2025; from 2026, the LNY week is extrapolated from the lunar new year date and weekday holiday days are assumed to be 5; extend it with the official office calendar and re-run.</li>
+<li>The holiday file runs to the end of 2027; from 2028, the LNY week is extrapolated from the lunar new year date and weekday holiday days are assumed to be 5; extend it with the official office calendar and re-run.</li>
 <li>TimesFM 3.0 weights are licensed for non-commercial, non-production use; going live requires switching to 2.5 (Apache-2.0) or obtaining a separate license.</li>
 <li>The backtest window covers only ten years, and the earliest origins have only two seasons of warm-up; thresholds are set from quantiles of the whole data window, which carries a small amount of hindsight.</li>
 </ul></section>
@@ -78,9 +78,9 @@
 </ul></section>
 
 <section><h2>7. Latest forecast summary (origin 202648, week of 2026-11-29)</h2>
-<p>National ILI outpatient visits, 4-week medians: 80,486, 81,918, 81,230, 89,622; week-1 80% interval 78,226–84,985. See the <a href="index.html">weekly forecast</a> for full details.</p></section>
+<p>National ILI outpatient visits, 4-week medians: 80,459, 82,378, 82,115, 85,134; week-1 80% interval 78,073–85,161. See the <a href="index.html">weekly forecast</a> for full details.</p></section>
 
-<footer class="report-footer">Data: Taiwan CDC Open Data Portal (NHI, RODS, NIDDS, Laboratory Automated Reporting System (LARS)). Model: google/timesfm-3.0-pytorch (non-commercial license). Generated 2026-12-16T17:23+08:00. Charts follow the Epidemic Data Visualization Guide v1.1.</footer>
+<footer class="report-footer">Data: Taiwan CDC Open Data Portal (NHI, RODS, NIDDS, Laboratory Automated Reporting System (LARS)). Model: google/timesfm-3.0-pytorch (non-commercial license). Generated 2026-12-16T18:27+08:00. Charts follow the Epidemic Data Visualization Guide v1.1.</footer>
 </main>
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
