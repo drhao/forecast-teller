@@ -266,6 +266,7 @@ forecast-teller/
 | 2026-12-04 | 腸病毒的「急診腸病毒%」（分母為內部 RODS_RS.csv）改為開放資料的「健保門診腸病毒就診率」（每千門診人次，`ev_out_rate`），腸病毒只用開放資料、任一 clone 可跑；ev_rods_pct 從未回測；新指標以 `run_backtest.py --suite rate --target ev_out_rate` 回測（415 起點），COVID 後最佳為每週流程使用的學校行事曆 + 假日（WIS 為 naive 的 0.89）；forecast_log 保留舊列。`build_site` 改為逐目標沿用已發布的回測結果（本機缺該目標 parquet 時） |
 | 2026-12-04 | 新冠也改用 tcdc-opendata 下載開放資料（健保門診、RODS）；重症改由開放資料 `aagstable-weekly-19sc` 彙整（與 NIDSS 逐週相同）。主指標 NIDSS 門急診（含健保急診）開放資料沒有，仍抓 NIDSS 網站；急診新冠% 的分母與 RESP_LAB 仍取自流感面板 |
 | 2026-12-04 | 新冠的「急診新冠%」（分母為內部 RODS_RS.csv 的急診總人次）改為開放資料的「健保門診新冠就診率」（每千門診人次，`covid_out_rate`）；RODS 完整週改以健保門診的完整週判定。新冠只剩 RESP_LAB（敘事用，可缺）取自流感面板，任一 clone 可跑。新指標以 `run_backtest.py --suite rate --target covid_out_rate` 回測（起點 202401–202643，149 個）：全期最佳 TimesFM + 假日（WIS 為 naive 的 0.66），每週流程用的 + 春節 + 假日為 0.66、ETS 0.96；80% 涵蓋率 0.89。forecast_log 保留舊列 |
+| 2026-12-16 | 完整週判定兩處修正：(1) 流感內部檔以檔案日期（`panel.extraction_dates`）判斷，擷取時尚未結束的週一律不算完整（12-11 週五擷取的檔案，LARS 202649 只有 68% 卻通過 0.6 比值檢查，被當成整週寫進網頁）；(2) 新冠重症尾端改為「已結束的最後一週 − 3 週」，不再做比值檢查（下降波被誤判為不完整，序列卡在 202635；`severe_history.csv` 顯示發病 3 週後幾乎不再變動）。兩者都只影響敘事，不影響預測值 |
 | 2026-12-04 | 腸病毒改用 tcdc-opendata skill（https://github.com/drhao/tcdc-openchan）的下載腳本接開放資料；腳本以未修改副本放在 `tools/tcdc-opendata/`（附授權條款與版本），skill 更新時一併同步 |
 | 2026-10-27 | 健保等來源的最新週若驟降：有假日或已知停班停課 → 保留；沒有已知原因 → 暫停使用並查原因（資料傳輸等），不以「等滿幾天」處理；颱風停班停課日記於 `data/closures.csv` 並計入假日天數共變數 |
 
@@ -316,6 +317,7 @@ forecast-teller/
 
 ## 11. 踩過的坑（避免重複）
 
+- **`.venv` 消失**（2026-12-15）：依 §2 的指令重建，timesfm 釘 3.0.2；重建後先在更新資料前重跑 `forecast_now.py`，與 git 內的 `outputs/latest/latest_forecast.csv` 比對應完全相同，再更新。
 - `tw_holiday.csv` 的春節名稱在不同年份放在不同欄位 → 同時比對 `name` 與 `holidayCategory`（有測試）。
 - `holiday_weekly` 在歷史週與預測週重疊時出現重複索引 → 先去重。
 - 年齡層面板缺格造成 NaN → 所有聚合格子補 0。

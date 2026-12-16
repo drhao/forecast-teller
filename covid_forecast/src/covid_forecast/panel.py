@@ -113,7 +113,10 @@ def _national(nhi, rods, nid, sev, flu: pd.DataFrame | None, asof=None) -> tuple
         sv = nat["covid_severe"]
         first_nz = sv[sv > 0].index.min()          # the new case definition starts 2024/9/1; earlier zeros are not observations
         nat.loc[nat.index < first_nz, "covid_severe"] = np.nan
-        rf, rl, f, l = _edges(nat["covid_severe"], 0.5, asof)
+        rf, rl, f, _ = _edges(nat["covid_severe"], 0.5, asof)
+        # Tail: last ended week minus the lag, no ratio test. In a declining wave the ratio test took the real fall for
+        # partial weeks and froze the series at 202635; the snapshots in severe_history.csv barely change after 3 weeks.
+        l = _edges(nat["covid_severe"], None, asof)[3]
         li = list(nat.index).index(l) - LAG["severe"]
         l = str(nat.index[li])
         cov["severe"] = {"raw_first": rf, "raw_last": rl, "first_complete": f, "last_complete": l, "lag_weeks": LAG["severe"], "source": "開放資料 aagstable-weekly-19sc 新冠併發重症（發病週；2024/9/1 新病例定義）"}

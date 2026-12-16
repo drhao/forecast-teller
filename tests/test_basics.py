@@ -63,6 +63,12 @@ assert drop_check(s_hol, "202642")["action"] == "kept"
 s_no = pd.Series(base + [4.6e6], index=["202637", "202638", "202639", "202640", "202641"])    # 202641 has no holiday
 assert drop_check(s_no, "202641")["action"] == "paused"
 assert drop_check(pd.Series(base + [5.2e6], index=["202637", "202638", "202639", "202640", "202641"]), "202641") is None
+# a file extracted before the week ended holds a partial week, even when it passes the ratio test
+from forecast_teller.panel import coverage_from_national  # noqa: E402
+_nat = pd.DataFrame({"lab_tests": [100.0] * 10 + [68.0]}, index=[f"2026{w}" for w in range(39, 50)])
+assert coverage_from_national(_nat, asof="2026-12-16")["lab"]["last_complete"] == "202649"
+assert coverage_from_national(_nat, asof="2026-12-16", extracted={"lab": pd.Timestamp("2026-12-11")})["lab"]["last_complete"] == "202648"
+assert coverage_from_national(_nat, asof="2026-12-16", extracted={"lab": pd.Timestamp("2026-12-15")})["lab"]["last_complete"] == "202649"
 assert holiday_weekly(["202642"]).loc["202642", "closure_days"] == 1
 print("all basic checks passed")
 

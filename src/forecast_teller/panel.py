@@ -15,8 +15,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import PROCESSED_DIR
-from .io import AGE_ORDER, COUNTIES, load_all
+from . import DATA_DIR, PROCESSED_DIR
+from .io import AGE_ORDER, COUNTIES, RAW_FILES, load_all
 from .weeks import week_table, yw_of_date, yw_range
 
 # Extra weeks trimmed from the tail beyond automatic partial-week detection
@@ -119,15 +119,18 @@ def drop_check(s: pd.Series, week: str, k: int = 4) -> dict | None:
 
 
 def coverage_from_national(nat: pd.DataFrame, lag: dict[str, int] | None = None,
-                           asof=None) -> dict[str, dict]:
+                           asof=None, extracted: dict[str, pd.Timestamp] | None = None) -> dict[str, dict]:
     lag = {**DEFAULT_LAG, **(lag or {})}
     cov = {}
     yws = list(nat.index)
     # A week that has not ended as of `asof` (default: today) can never be complete,
     # even when its partial total happens to pass the ratio test (e.g. lab counts
     # arriving fast). Calendar check first, then the ratio-based edge detection.
-    current_yw = yw_of_date(pd.Timestamp(asof) if asof is not None else pd.Timestamp.today().normalize())
+    # `extracted` (source → file date) tightens this per source: a file extracted before the week ended holds a
+    # partial week even if the build runs later (2026-12-11 Friday extraction: LARS 202649 passed the ratio test at 0.68).
+    today = pd.Timestamp(asof) if asof is not None else pd.Timestamp.today().normalize()
     for src, denom in SOURCE_DENOM.items():
+        current_yw = yw_of_date(min(today, (extracted or {}).get(src, today)))
         if denom not in nat.columns or nat[denom].dropna().empty:
             continue
         s = nat[denom].dropna()
@@ -233,13 +236,26 @@ def yearly_summary(nat: pd.DataFrame) -> pd.DataFrame:
     return pd.concat([tot, rate.round(2)], axis=1)
 
 
+def extraction_dates(data_dir: str | Path | None = None) -> dict[str, pd.Timestamp]:
+    """Source → date of its oldest raw file (modification time), the latest day the data can cover."""
+    d = Path(data_dir) if data_dir else DATA_DIR
+    files = {"nhi": ["nhi_48x", "nhi_487"], "nhi_er": ["nhi_48x_er", "nhi_487_er"], "rods": ["rods"], "nidds": ["nidds"],
+             "lab": ["lab_types", "lab_tests"], "resp": ["resp_lab"]}
+    out = {}
+    for src, keys in files.items():
+        m = [(d / RAW_FILES[k]).stat().st_mtime for k in keys if (d / RAW_FILES[k]).exists()]
+        if m:
+            out[src] = pd.Timestamp.fromtimestamp(min(m)).normalize()
+    return out
+
+
 def build_all(out_dir: str | Path | None = None, lag: dict[str, int] | None = None) -> dict:
     out = Path(out_dir) if out_dir else PROCESSED_DIR
     out.mkdir(parents=True, exist_ok=True)
     raw = load_all()
     nat = _national_parts(raw)
     yws = list(nat.index)
-    cov = coverage_from_national(nat, lag)
+    cov = coverage_from_national(nat, lag, extracted=extraction_dates())
     nat = _apply_coverage(nat, cov, SOURCE_COLUMNS, yws)
     nat = add_derived(nat)
     nat.index.name = "yw"
