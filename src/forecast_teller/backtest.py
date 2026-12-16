@@ -16,6 +16,7 @@ import pandas as pd
 from . import OUTPUT_DIR
 from .baselines import moving_average, naive_last, seasonal_naive, statsforecast_models
 from .covariates import future_covariates
+from .i18n import L
 from .metrics import (Q_LEVELS, abs_err, covered, directional_hit, directional_hit3, mase_scale,
                       threshold_flags, threshold_rates, tolerance_hit, wis)
 from .panel import load_national
@@ -31,10 +32,10 @@ THRESHOLD_PCT = 0.75
 
 def threshold_note(target: str, user_value: float | None = None) -> str:
     if user_value is not None:
-        return f"使用者指定 {user_value:g}"
+        return L(f"使用者指定 {user_value:g}", f"Specified by the user: {user_value:g}")
     if target in DEFAULT_THRESHOLDS:
-        return f"流行閾值 {DEFAULT_THRESHOLDS[target]:g}%（使用者指定）"
-    return "資料窗內實際值第 75 百分位"
+        return L(f"流行閾值 {DEFAULT_THRESHOLDS[target]:g}%（使用者指定）", f"Epidemic threshold {DEFAULT_THRESHOLDS[target]:g}% (specified by the project owner)")
+    return L("資料窗內實際值第 75 百分位", "75th percentile of observed values in the data window")
 
 
 @dataclass

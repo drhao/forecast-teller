@@ -8,9 +8,13 @@ from __future__ import annotations
 
 import pandas as pd
 
+from forecast_teller.i18n import L
+
 from . import DATA_DIR
 
-RULE_TEXT = "單週門急診就診人次達流行閾值即進入流行期；連續 2 週低於閾值即脫離（第 2 週起視為非流行期）。閾值由疾管署每年設定，本專案依各年新聞稿記錄於 data/thresholds.csv。"
+RULE_TEXT = L("單週門急診就診人次達流行閾值即進入流行期；連續 2 週低於閾值即脫離（第 2 週起視為非流行期）。閾值由疾管署每年設定，本專案依各年新聞稿記錄於 data/thresholds.csv。",
+              "an epidemic period starts in any week when outpatient + ED visits reach the epidemic threshold, and ends after 2 consecutive weeks below the threshold (non-epidemic from the 2nd week). "
+              "Taiwan CDC sets the threshold each year; this project records it from each year’s press releases in data/thresholds.csv.")
 
 
 def load_thresholds() -> pd.DataFrame:

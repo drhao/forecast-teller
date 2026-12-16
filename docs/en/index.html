@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overview · Infectious Disease Forecasts for Taiwan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif:wght@600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/epi.css?v=nav3">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../assets/charts.js?v=nav3" defer></script>
+</head><body>
+<header class="masthead" data-disease="" data-page="overview"></header>
+<script src="../assets/places_en.js?v=nav3"></script>
+<script src="../assets/nav.js?v=nav3"></script>
+<main>
+  <div class="hero-kicker">Overview</div>
+  <h1 class="page-title">Infectious Disease Forecasts for Taiwan <em>influenza-like illness, COVID-19, enterovirus and dengue</em></h1>
+  <p class="lead">Rolling forecasts of Taiwan CDC surveillance data with Google TimesFM 3.0, a zero-shot time-series foundation model. Each week, the forecast distribution of visits over the next 4 weeks is updated for influenza-like illness, COVID-19 and enterovirus; for dengue, the probability that each township crosses the EWARN threshold within 14 days is updated daily. The figures on each card come from the latest run for that disease; click through for the full forecast, backtest, report and methods.</p>
+  <div class="grid-2" id="cards"></div>
+  <p class="source" id="foot-note"></p>
+</main>
+<footer class="site-footer">Data: Taiwan Centers for Disease Control (NHI claims, RODS, NIDDS, Laboratory Automated Reporting System, Open Data Portal, NIDSS infectious disease statistics). Model: google/timesfm-3.0-pytorch (non-commercial, non-production license). Charts follow the Epidemic Data Visualization Guide v1.1.</footer>
+<script>
+const fmt = (v, d = 0) => (v == null || Number.isNaN(v)) ? '—' : Number(v).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+const pct = p => p == null ? '—' : Math.round(p * 100) + '<small>%</small>';
+const get = u => fetch(u + '?v=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
+const links = (path, pages) => `<div class="dz-links">${pages.map(([t, f]) => `<a href="${path}${f}">${t}</a>`).join('')}</div>`;
+const WEEKLY = [['Forecast', ''], ['Backtest', 'backtest.html'], ['Report', 'report.html'], ['Methods', 'method.html']];
+
+function weeklyCard(c, L) {
+  if (!L) return `<div class="card dz-card"><h3><a href="${c.path}">${c.name}</a></h3><p class="dz-headline">Could not load the latest data.</p>${links(c.path, WEEKLY)}</div>`;
+  const main = c.pick(L); const f1 = main.forecast[0]; const to = L.threshold_outlook; const st = c.status(L);
+  return `<div class="card dz-card">
+    <h3><a href="${c.path}">${c.name}</a><span class="status ${st[0]}">${st[1]}</span></h3>
+    <div class="dz-meta">Data through ${main.origin_yw} (week of ${main.origin_date}) · updated weekly · ${main.label}</div>
+    <div class="chart-box short"><canvas id="mini-${c.key}" role="img" aria-label="${main.label}: last 6 months and 4-week forecast"></canvas></div>
+    <p class="dz-headline">${L.narrative ? L.narrative.headline : ''}</p>
+    <div class="dz-nums">
+      <div><div class="label">Observed at origin week</div><div class="value">${fmt(main.last_observed, main.decimals)}<small>${main.unit}</small></div></div>
+      <div><div class="label">Next-week forecast (80% interval)</div><div class="value">${fmt(f1.median, main.decimals)}<small>${fmt(f1.q10, main.decimals)}–${fmt(f1.q90, main.decimals)}</small></div></div>
+      <div><div class="label">${to && to.event === 'drop' ? 'Falls below threshold within 4 weeks' : 'Exceeds threshold within 4 weeks'}</div><div class="value">${to ? pct(to.p) : '—'}</div><div class="label">${to ? to.threshold_label.replace('Epidemic threshold ', 'Threshold ') + (to.provisional ? ' (provisional)' : '') : ''}</div></div>
+    </div>${links(c.path, WEEKLY)}</div>`;
+}
+
+const areas = n => n + (n === 1 ? ' township' : ' townships');
+function dengueCard(L, PL) {
+  const path = 'dengue/'; const pages = [['Early warning', ''], ['Validation', 'report.html'], ['Methods', 'method.html']];
+  if (!L) return `<div class="card dz-card"><h3><a href="${path}">Dengue</a></h3><p class="dz-headline">Could not load the latest early warning.</p>${links(path, pages)}</div>`;
+  const T = L.totals, P = L.params;
+  const st = T.n_alert > 0 ? ['on', 'Alert: ' + areas(T.n_alert)] : (T.n_watch > 0 ? ['watch', 'Watch: ' + areas(T.n_watch)] : ['off', 'No flags']);
+  const top = [...L.table].sort((a, b) => ((b.p_any14 ?? 0) - (a.p_any14 ?? 0)) || ((b.confirmed14 ?? 0) - (a.confirmed14 ?? 0))).slice(0, 5);
+  return `<div class="card dz-card">
+    <h3><a href="${path}">Dengue</a><span class="status ${st[0]}">${st[1]}</span></h3>
+    <div class="dz-meta">Origin ${L.origin} (data date) · updated daily · ${L.n_series} townships with local cases since 2008</div>
+    <p class="dz-headline">Local confirmed cases in the past 14 days: ${T.confirmed14}${T.pending14 == null ? '' : ' (pending tests: ' + T.pending14 + ')'}. Townships on watch: ${T.n_watch}; on alert: ${T.n_alert}; already at the EWARN threshold: ${T.n_rule_now}. Cut-offs: watch p ≥ ${P.watch_p}, alert p ≥ ${P.alert_p}.</p>
+    ${L.villages && L.villages.list.length ? `<p class="dz-meta">Village hotspots: the highest probability of ≥ 2 new cases in the next 14 days is in ${PL.village(L.villages.list[0])}, ${PL.town(L.villages.list[0])} (${fmt(L.villages.list[0].p_ge2_14d, 2)}); villages with P ≥ 0.5: ${L.villages.n_p50}.</p>` : ''}
+    <div class="tbl-wrap"><table class="tbl compact"><thead><tr><th>Highest crossing probability</th><th class="num">Cases, 14 days</th><th class="num">p (14 days)</th></tr></thead><tbody>
+      ${top.map(x => `<tr><td>${PL.town(x)}</td><td class="num">${x.confirmed14}</td><td class="num">${fmt(x.p_any14, 2)}</td></tr>`).join('')}</tbody></table></div>
+    <div class="dz-nums">
+      <div><div class="label">Local confirmed, past 14 days</div><div class="value">${T.confirmed14}<small>${T.confirmed14 === 1 ? 'case' : 'cases'}</small></div></div>
+      <div><div class="label">Watch / alert</div><div class="value">${T.n_watch} / ${T.n_alert}<small>townships</small></div></div>
+      <div><div class="label">Highest crossing probability (within 14 days)</div><div class="value">${pct(T.max_p_any14)}</div></div>
+    </div>${links(path, pages)}</div>`;
+}
+
+const DZ = [
+  {key: 'flu', name: 'Influenza-like illness', path: 'flu/', data: 'flu/data/latest.json',
+   pick: L => L.combined || L.indicators[0],
+   status: L => { const r = L.indicators.find(i => i.key === 'rods_ili_pct'); return r && r.last_observed >= r.threshold ? ['on', `Epidemic period (RODS ${fmt(r.last_observed, 1)}%)`] : ['off', `Non-epidemic (RODS ${r ? fmt(r.last_observed, 1) : '—'}%)`]; }},
+  {key: 'covid', name: 'COVID-19', path: 'covid/', data: 'covid/data/latest.json',
+   pick: L => L.indicators.find(i => i.key === 'covid_oe'),
+   status: L => L.status.in_period ? ['on', 'Epidemic period (provisional rule)'] : ['off', 'Non-epidemic (provisional rule)']},
+  {key: 'ev', name: 'Enterovirus', path: 'ev/', data: 'ev/data/latest.json',
+   pick: L => L.indicators.find(i => i.key === 'ev_oe'),
+   status: L => L.status.in_period ? ['on', 'Epidemic period'] : ['off', 'Non-epidemic']},
+];
+
+document.addEventListener('DOMContentLoaded', async () => {
+  const [flu, covid, ev, dengue, PL] = await Promise.all([...DZ.map(c => get(c.data)), get('../dengue/latest.json'), loadPlaces('../')]);
+  const all = [flu, covid, ev];
+  document.getElementById('cards').innerHTML = DZ.map((c, i) => weeklyCard(c, all[i])).join('') + dengueCard(dengue, PL);
+  DZ.forEach((c, i) => {
+    const L = all[i]; if (!L) return; const m = c.pick(L);
+    const thr = c.key === 'ev' ? m.threshold : (c.key === 'covid' ? m.level : null);
+    EPI.fanChart(document.getElementById('mini-' + c.key), m, {unit: m.unit, decimals: m.decimals, historyWeeks: 26, threshold: thr,
+      thresholdLabel: c.key === 'ev' ? m.threshold_label : (c.key === 'covid' && m.level != null ? `Provisional level ${fmt(m.level)}` : null),
+      thresholdLabelBelow: c.key === 'ev', thresholdColor: c.key === 'covid' ? '#9AA3A8' : undefined});
+  });
+  const gen = [flu, covid, ev].map((L, i) => L ? `${DZ[i].name} ${L.generated_at.replace('T', ' ').slice(0, 16)}` : null).filter(Boolean);
+  if (dengue) gen.push(`Dengue ${dengue.generated_at.replace('T', ' ').slice(0, 16)}`);
+  document.getElementById('foot-note').textContent = 'Latest run for each disease: ' + gen.join('; ') + '. For influenza-like illness, the "within 4 weeks" probability uses RODS ED ILI% against the 11% epidemic threshold; for COVID-19 it uses the provisional entry/exit levels.';
+});
+</script>
+</body></html>

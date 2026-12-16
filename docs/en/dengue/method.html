@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Methods · Dengue · Infectious Disease Forecasts for Taiwan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif:wght@600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/epi.css?v=nav3">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/charts.js?v=nav3" defer></script>
+<style>.readme li{margin-bottom:6px} .callout{background:var(--p-50);border-left:3px solid var(--p-400);padding:12px 16px;margin:14px 0;font-size:14px} .steps{counter-reset:s;list-style:none;padding:0} .steps li{position:relative;padding-left:38px;margin-bottom:10px} .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;background:var(--p-500);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center} img.fig{width:100%;border:1px solid var(--n-200);border-radius:4px;background:#fff} .tbl.mini th,.tbl.mini td{padding:2px 4px;font-size:11px;white-space:nowrap} .tbl.mini .mark{background:var(--p-50);font-weight:700}    .grid-2 > *, .card { min-width: 0; } .tbl-wrap { overflow-x: auto; max-width: 100%; } #la-rows td:nth-child(-n+2) { white-space: nowrap; }
+  </style>
+
+</head><body>
+<header class="masthead" data-disease="dengue" data-page="method"></header>
+<script src="../../assets/nav.js?v=nav3"></script>
+<main>
+  <div class="hero-kicker">Method</div>
+  <h1 class="page-title">Dengue early warning: methods and data</h1>
+  <p class="lead">The validation question for CHG Scenario 1, the data and backtest design, and how to read the model output (quantiles, crossing probability, cut-offs for action). Results are in the <a href="report.html">validation report</a>; the latest daily warning is on <a href="index.html">Early warning</a>.</p>
+  <section>
+    <div class="section-head"><span class="section-num">01</span><h2>The question</h2><span class="en">From scenario to testable question</span></div>
+    <div class="grid-2">
+      <div class="card"><h3>What Scenario 1 requires</h3><ul class="findings readme">
+        <li>Shelter-level, daily, low-count, zero-inflated syndromic series, usable offline.</li>
+        <li>Not only “is the count above the threshold now?” but a forecast N days ahead, with uncertainty intervals, of whether the epidemic threshold is about to be crossed.</li>
+        <li>Earlier than the static WHO EWARN rule (twice the mean of the previous 3 weeks) with false alarms under control, and able to step down when calibration degrades.</li></ul></div>
+      <div class="card"><h3>The peacetime stand-in</h3><ul class="findings readme">
+        <li>Local confirmed dengue cases by township and day stand in for shelter and day, covering 6 epidemic years (2010, 2011, 2012, 2014, 2015, 2023; ≥ 1,000 local cases in the year) and 6 quiet years (2013, 2016, 2018, 2019, 2020, 2024).</li>
+        <li>Target = 7-day case count; threshold = max(2 × weekly mean of the previous 3 weeks, 3 cases). Event = within the next 14 days the 7-day count reaches the origin-day threshold computed from final data (the two context modes share the same events); the warning probability uses the threshold computed from the data available on that day in each mode.</li>
+        <li>Honest backtest: report dates are used to rebuild the data available at each origin, with and without the completeness adjustment.</li></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="section-num">02</span><h2>Data and methods</h2><span class="en">Data &amp; method</span></div>
+    <div class="tbl-wrap"><table class="tbl compact"><tbody>
+      <tr><td><b>Data</b></td><td>Taiwan CDC case file “Dengue daily confirmed cases since 1998” (onset date, report date, township of residence, local/imported). The file was removed from the public platform in March 2026, so the official copy preserved by the Internet Archive is used (onsets through 2025-07-23).</td></tr>
+      <tr><td><b>Panel</b></td><td>274 townships in 22 counties and cities across Taiwan (including 74 in Tainan and Kaohsiung) (with local cases since 2008) × days (2008-01-01 to 2025-07-23), plus an onset date × reporting delay histogram. Median reporting delay 2 days, 95th percentile 7 days; on an origin day, about 73% of cases from the past 7 days have been reported on average.</td></tr>
+      <tr><td><b>Two context modes</b></td><td><b>final</b>: final data (no delay; optimistic upper bound); <b>asof_adj</b>: as-of counts divided by historical reporting completeness (floor 0.2); the main mode in versions 2 and 3. asof (reported cases only, no adjustment) proved unusable in the round-2 backtest for Tainan and Kaohsiung and was not run in this round.</td></tr>
+      <tr><td><b>Models</b></td><td>TimesFM 3.0 zero-shot, univariate batches, 2-year context, horizon 1–14 days, 9 quantiles. Baselines: last-value naive and seasonal naive (364 days). Detectors: static EWARN rule, EWMA, CUSUM.</td></tr>
+      <tr><td><b>Evaluation</b></td><td>Distribution: WIS (approximates CRPS) and 80% coverage. Warnings: AUC of probability against events; sensitivity, false alarms per 100 township-weeks and PPV across p* (township-week level). Lead time = days from the earliest alert in the 14 days before an event to the crossing day. Matched comparison = compare at the p* whose false alarm rate does not exceed the detector’s.</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="section-num">03</span><h2>What the model outputs and how to read it</h2><span class="en">How to read the output</span></div>
+    <div class="card"><h3>Full output for one origin: Qijin District, Kaohsiung City, 2015-09-19 (actual crossing 2015-09-22)</h3>
+      <div class="sub">Solid green line: data available on the origin day (reported cases with completeness adjustment). Grey dashed line: final values, known only later. Fan: the model’s distribution of the 7-day count over the next 14 days. Red dashed line: that day’s EWARN threshold</div>
+      <img class="fig" src="figures/dengue_all_illustration_en.png" alt="Qijin District, Kaohsiung City: 14-day forecast fan from 2015-09-19 with the EWARN threshold">
+      <div class="tbl-wrap" style="margin-top:12px"><table class="tbl compact"><thead><tr><th class="num">h (days)</th><th>Target date</th><th class="num">Median</th><th class="num">80% interval</th><th class="num">P(≥ threshold 24)</th><th class="num">Actual</th></tr></thead><tbody><tr><td class='num'>1</td><td>2015-09-20</td><td class='num'>29</td><td class='num'>24–36</td><td class='num'><b>0.89</b></td><td class='num'>17</td></tr><tr><td class='num'>3</td><td>2015-09-22</td><td class='num'>31</td><td class='num'>18–48</td><td class='num'><b>0.75</b></td><td class='num'>24</td></tr><tr><td class='num'>5</td><td>2015-09-24</td><td class='num'>29</td><td class='num'>12–58</td><td class='num'><b>0.63</b></td><td class='num'>28</td></tr><tr><td class='num'>7</td><td>2015-09-26</td><td class='num'>25</td><td class='num'>7–61</td><td class='num'><b>0.52</b></td><td class='num'>27</td></tr><tr><td class='num'>10</td><td>2015-09-29</td><td class='num'>22</td><td class='num'>5–63</td><td class='num'><b>0.46</b></td><td class='num'>28</td></tr><tr><td class='num'>14</td><td>2015-10-03</td><td class='num'>19</td><td class='num'>3–65</td><td class='num'><b>0.41</b></td><td class='num'>22</td></tr></tbody></table></div></div>
+    <div class="grid-2" style="margin-top:18px">
+      <div class="card"><h3>Reading the chart in four steps</h3><ol class="steps">
+        <li><b>Look at the interval before the point.</b> The model outputs a distribution. The median has a half chance of being too low and a half chance of being too high; the 60% and 80% intervals show the likely range. A wide interval means uncertainty, which is information, not a defect.</li>
+        <li><b>Probability = the share of the distribution above the threshold.</b> P(≥ threshold) at each horizon is interpolated from the quantiles. The pages and the dashboard use the maximum over 14 days, the probability of crossing at some point in the next two weeks.</li>
+        <li><b>p* is a cut-off for action, not a model parameter.</b> An alert is issued only when the probability is ≥ p*. A lower p* is earlier and more sensitive but gives more false alarms. “Operational use and workload” in the <a href="report.html">validation report</a> converts p* into verification orders per week, so the control team can choose.</li>
+        <li><b>Lead time is where the value is.</b> The EWARN rule knows only on the day of the crossing. The model raises the probability several days earlier, which is time to prepare vector control, isolation space and oral rehydration salts (ORS).</li></ol></div>
+      <div class="card"><h3>What the three data states mean</h3><ul class="findings readme">
+        <li><b>final</b> is a theoretical upper bound: it assumes every case is reported the same day. It does not exist in practice.</li>
+        <li><b>asof</b> is what would really be seen in a disaster: the last few days are always too low. Fed directly to the model, incomplete reporting is misread as a declining epidemic and the lead time drops to almost zero (see section 04 of the <a href="report.html">validation report</a>).</li>
+        <li><b>asof_adj</b> (reported ÷ completeness) scales the reported counts for recent days up to an estimate, a form of nowcasting. This step brings the AUC from 0.79 (round-2 backtest, Tainan and Kaohsiung) back to 0.84 and the lead time back to 4 days, so it is required in deployment. The “distribution shift → step down” safeguard in the proposal should also use abnormal completeness as its first trigger.</li>
+        <li>The threshold itself is reactive: once an outbreak starts it rises far above the case count, so events concentrate at the onset and acceleration of an epidemic, which are the moments EWARN is meant to catch.</li></ul></div>
+    </div>
+  </section>
+
+</main>
+<footer class="site-footer">Data: the backtest uses Taiwan CDC daily confirmed dengue cases (official file archived by the Internet Archive on 2025-07-29); the daily warning uses the Taiwan CDC open data file “Dengue daily confirmed cases since 1998” (<a href="https://data.cdc.gov.tw/dataset/dengue-daily-determined-cases-1998">dengue-daily-determined-cases-1998</a>, CC0). Model: google/timesfm-3.0-pytorch (non-commercial license). Subproject dengue_ewarn; charts follow the Epidemic Data Visualization Guide v1.1. Generated 2026-12-01T17:28+08:00.</footer>
+</body></html>

@@ -33,4 +33,5 @@
 - 圖表依 https://github.com/drhao/epi-dataviz-styleguide ：主色 #739A6D、線 #5D7F58、區間 #B4C9B1、紅色 #BE373C 只用於閾值線、Noto Sans/Serif TC、tabular-nums、僅水平格線、直條圖 Y 軸從零。
 - 報告、投影片、網頁的數字從 `outputs/` 與 `docs/{flu,covid,ev}/data/*.json`、`docs/dengue/*.json` 讀取，不手打。
 - 網站以疾病分類：`docs/index.html` 總覽，`docs/{flu,covid,ev,dengue}/` 各放預測（登革熱為預警）、回測、報告、方法頁。**導覽列只改 `docs/assets/nav.js`**，不要在個別頁面寫導覽；產生的頁面用 `forecast_teller.site_common.page_head`。改了 CSS/JS 要調 `site_common.ASSET_V` 與手寫頁的 `?v=`。
+- 英文版在 `docs/en/`（路徑同中文版）：產生程式的文字一律寫 `L("中文", "English")`（`forecast_teller.i18n`），中文版建完再以 `FT_LANG=en` 跑同一支 `build_site.py`；手寫頁（總覽、`index.html`、`backtest.html`）中英兩份要一起改。登革熱英文頁直接讀 `docs/dengue/*.json`。
 - TimesFM 3.0 權重為非商業授權；談正式部署時要提醒改用 2.5 或另談授權。

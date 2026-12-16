@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Early warning · Dengue · Infectious Disease Forecasts for Taiwan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif:wght@600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/epi.css?v=nav3">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/charts.js?v=nav3" defer></script>
+<style>.readme li{margin-bottom:6px} .callout{background:var(--p-50);border-left:3px solid var(--p-400);padding:12px 16px;margin:14px 0;font-size:14px} .steps{counter-reset:s;list-style:none;padding:0} .steps li{position:relative;padding-left:38px;margin-bottom:10px} .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;background:var(--p-500);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center} img.fig{width:100%;border:1px solid var(--n-200);border-radius:4px;background:#fff} .tbl.mini th,.tbl.mini td{padding:2px 4px;font-size:11px;white-space:nowrap} .tbl.mini .mark{background:var(--p-50);font-weight:700}    .grid-2 > *, .card { min-width: 0; } .tbl-wrap { overflow-x: auto; max-width: 100%; } #la-rows td:nth-child(-n+2) { white-space: nowrap; }
+  </style>
+<script src="../../assets/places_en.js?v=nav3"></script>
+
+</head><body>
+<header class="masthead" data-disease="dengue" data-page="alert"></header>
+<script src="../../assets/nav.js?v=nav3"></script>
+<main>
+  <div class="hero-kicker">Daily early warning · updated daily</div>
+  <h1 class="page-title">Township-level predictive early warning for dengue: <em>every township in Taiwan, 14 days from today</em></h1>
+  <p class="lead">Every day we download the Taiwan CDC open data file of confirmed dengue cases, take the latest snapshot of local cases and adjust it for reporting completeness. The mean of the TimesFM 3.0 and neighbour KDE probabilities then gives the chance that each township’s 7-day case count crosses the EWARN threshold within 14 days, flagged “Watch” or “Alert” at two cut-offs. For the validation and the choice of cut-offs, see the <a href="report.html">validation report</a>; for the data and how to read it, see <a href="method.html">Methods</a>.</p>
+  <section id="latest-alerts">
+    <div class="section-head"><span class="section-num">01</span><h2>Probability that each township crosses the threshold in the next 14 days</h2><span class="en">Live early warning (daily)</span></div>
+    <p class="note" id="la-loading">Loading the latest warning. If this message stays, today’s latest.json has not been produced yet.</p>
+    <div class="kpi-strip" id="la-kpis"></div>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:18px">
+      <div class="card"><h3>Flagged townships</h3><div class="sub" id="la-sub"></div><div class="tbl-wrap"><table class="tbl compact"><thead><tr><th>County / city</th><th>Township</th><th class="num">Known 7-day count</th><th class="num">Adjusted</th><th class="num">Threshold</th><th class="num" id="la-pend-h">Pending tests (14 days)</th><th class="num">p (day 7)</th><th class="num">p (within 14 days)</th><th class="num">TimesFM / neighbour KDE</th><th class="num">Median 7-day count in 14 days (q90)</th><th>Flag</th></tr></thead><tbody id="la-rows"></tbody></table></div>
+        <p class="source" id="la-notes"></p></div>
+      <div class="card"><h3>How to read this</h3><ul class="findings readme">
+        <li><b>Data</b>: every day we download the Taiwan CDC open data file “<a href="https://data.cdc.gov.tw/dataset/dengue-daily-determined-cases-1998">Dengue daily confirmed cases since 1998</a>” (CC0; updated each morning with data through the previous day) and take local confirmed cases by township of residence and onset date as the snapshot available on the origin day. Counts are then divided by the reporting completeness computed from the same file (the asof_adj mode in the backtest). Coverage is every township in Taiwan with a local case since 2008. Before 2026-12-01 we queried the NIDSS website for 108 townships in Tainan, Kaohsiung and Pingtung; the two sources matched exactly on a same-day snapshot. The open data do not include cases pending test results.</li>
+        <li><b>Threshold</b>: the EWARN rule, 2 × the weekly mean of the previous 3 weeks, with a floor of 3 cases. <b>p</b> is the probability that the 7-day count reaches the threshold, interpolated from the model’s 9 quantiles; the maximum over the 14 days is used.</li>
+        <li><b>Ensemble</b> (since 2026-10-14): p is the mean of the TimesFM and neighbour KDE probabilities. The KDE places each local case from the past 60 days at the centre of its basic statistical area (cases without coordinates go to the weighted mean location of the township’s past cases), estimates the intensity around each township with a 2 km Gaussian kernel, and gives equal weight to the township’s own recent cases. When a neighbouring township has cases, p rises here first. In the backtest (274 townships × 12 years), the ensemble was clearly better than TimesFM alone for districts that had not yet escalated in a city with an epidemic. The “TimesFM / neighbour KDE” column shows the two components.</li>
+        <li><b>Flags</b>: p ≥ the alert cut-off → Alert (a verification order is recommended); p ≥ the watch cut-off → Watch (early notice for the focal point). For the cut-offs and their workload, see the two-tier table under “Operational use and workload” in the <a href="report.html">validation report</a> (recomputed on 2026-12-01 from ensemble probabilities in the 274-township backtest; the recommendation of watch 0.3 / alert 0.4 did not change).</li>
+        <li><b>Quiet periods</b>: without local cases every probability is close to 0, and the table lists only townships that are flagged or had cases in the past 14 days. The full list is in <a href="../../dengue/latest.json">latest.json</a> (place names in Chinese).</li>
+        <li>Every forecast is archived (<code>dengue_ewarn/outputs/forecast_log/</code>) and will be evaluated against the final data.</li></ul></div>
+    </div>
+  </section>
+  <section id="village-hotspots" hidden>
+    <div class="section-head"><span class="section-num">02</span><h2>Village hotspots: probability of ≥ 2 new cases in the next 14 days</h2><span class="en">Village hotspots (daily)</span></div>
+    <div class="kpi-strip" id="vh-kpis"></div>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:18px">
+      <div class="card"><h3>Today’s village list</h3><div class="sub" id="vh-sub"></div><div class="tbl-wrap"><table class="tbl compact"><thead><tr><th class="num">Rank</th><th>County / city</th><th>Township</th><th>Village</th><th class="num">Confirmed, past 14 days</th><th>Latest onset</th><th class="num">P (≥ 2 new cases within 14 days)</th><th class="num">Township p (crossing the threshold)</th></tr></thead><tbody id="vh-rows"></tbody></table></div>
+        <p class="source" id="vh-notes"></p></div>
+      <div class="card"><h3>How to read this</h3><ul class="findings readme">
+        <li><b>Event</b>: ≥ 2 new local confirmed cases in the village within 14 days of the origin (starting tomorrow); cases from today and earlier are not counted. This is a research definition; Taiwan CDC has no official village-level rule. The denominator is every village in the National Land Surveying and Mapping Center boundary file.</li>
+        <li><b>How it differs from the township warning</b>: the township p asks whether the 7-day count will cross the EWARN threshold; the village P asks whether 2 more cases will appear, a much lower bar. A high village P with a low township p in the same place is therefore common. Use the village list to decide where to send breeding-site removal, spraying and health education first, and the township flags to judge whether an epidemic is starting.</li>
+        <li><b>Model</b>: each local case from the past 60 days is placed at the centre of its basic statistical area. RVKDE with an adaptive bandwidth (small where points are dense, large where they are sparse, 0.2–5 km) estimates the intensity around each village centre, which is multiplied by the recent national case volume and trend, averaged with the village’s own case count over the past 14 days, and converted to the probability of ≥ 2 cases under a negative binomial distribution. For a village with no current cases, P comes entirely from neighbouring villages.</li>
+        <li id="vh-bt"><b>Backtest</b>:</li>
+        <li id="vh-cal"><b>How to interpret the probability</b>:</li>
+        <li><b>Limitations</b>: villages have no population denominator, so large and small villages are treated the same. Cases are placed by residence, not by place of infection. A case is assigned to a village by the village name in the case file first; if that fails, its coordinates are matched to the nearest village centre in the same township (the live version has no village boundary map).</li></ul></div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">Data: the backtest uses Taiwan CDC daily confirmed dengue cases (official file archived by the Internet Archive on 2025-07-29); the daily warning uses the Taiwan CDC open data file “Dengue daily confirmed cases since 1998” (<a href="https://data.cdc.gov.tw/dataset/dengue-daily-determined-cases-1998">dengue-daily-determined-cases-1998</a>, CC0). Model: google/timesfm-3.0-pytorch (non-commercial license). Subproject dengue_ewarn; charts follow the Epidemic Data Visualization Guide v1.1. Generated 2026-12-01T17:28+08:00.</footer>
+<script>
+(async function(){
+  try{
+    const r = await fetch('../../dengue/latest.json?v=' + Date.now()); if(!r.ok) return;
+    const PL = await loadPlaces('../../'); const TIER = {'警示': 'Alert', '注意': 'Watch'};
+    const L = await r.json(); document.getElementById('la-loading').hidden = true;
+    const f = (v, nd=2) => (v==null||Number.isNaN(v)) ? '—' : Number(v).toLocaleString('en-US', {minimumFractionDigits: nd, maximumFractionDigits: nd});
+    const T = L.totals, P = L.params;
+    document.getElementById('la-kpis').innerHTML = [
+      ['Origin (data date)', L.origin, 'Fetched ' + (L.fetched_at||'').slice(0,16).replace('T',' ')],
+      (T.pending14 == null ? ['Local confirmed, past 14 days', String(T.confirmed14), L.n_series + ' townships with local cases since 2008, by onset date'] : ['Local confirmed / pending tests, past 14 days', T.confirmed14 + ' / ' + T.pending14, L.n_series + ' townships, by onset date']),
+      ['Watch / alert', T.n_watch + ' / ' + T.n_alert, 'Cut-offs p ≥ ' + P.watch_p + ' / ' + P.alert_p + '; townships already at the threshold: ' + T.n_rule_now],
+      ['Highest crossing probability (within 14 days)', f(T.max_p_any14), (P.method && P.method !== 'tfm' ? 'Mean of TimesFM and neighbour KDE probabilities; ' : '') + 'threshold max(2 × weekly mean of previous 3 weeks, 3 cases)']
+    ].map(([a,b,c]) => `<div class="kpi"><div class="label">${a}</div><div class="value">${b}</div><div class="sub">${c}</div></div>`).join('');
+    const rows = L.table.filter(x => x.tier || x.confirmed14 > 0 || x.pending14 > 0 || x.rule_now);
+    if (T.pending14 == null) { const h = document.getElementById('la-pend-h'); if (h) h.textContent = 'Pending tests (not in open data)'; }
+    document.getElementById('la-sub').textContent = rows.length ? `Townships that are flagged, at the threshold, or had cases${T.pending14 == null ? '' : ' or pending tests'} in the past 14 days (${rows.length}), sorted by the probability of crossing within 14 days` : 'No township is flagged or had local cases in the past 14 days.';
+    document.getElementById('la-rows').innerHTML = rows.map(x => `<tr class="${x.tier==='警示'?'best':''}"><td>${PL.county(x.county)}</td><td>${PL.township(x)}</td><td class="num">${x.known7}</td><td class="num">${f(x.adj7,1)}</td><td class="num">${f(x.thr,1)}</td><td class="num">${x.pending14 == null ? "—" : x.pending14}</td><td class="num">${f(x.p_h7)}</td><td class="num"><b>${f(x.p_any14)}</b></td><td class="num">${x.p_any14_kde==null ? "—" : f(x.p_any14_tfm) + " / " + f(x.p_any14_kde)}</td><td class="num">${f(x.median_h14,1)} (${f(x.q90_h14,1)})</td><td>${TIER[x.tier]||(x.rule_now?'At threshold':'')}</td></tr>`).join('');
+    const S = L.source || {}, cw = String(P.completeness_window || ''), cwD = cw.match(/\d{4}-\d\d-\d\d–\d{4}-\d\d-\d\d/), cwN = cw.match(/([\d,]+) 例；/);
+    document.getElementById('la-notes').textContent = [   // English counterpart of L.notes, with the values taken from the same JSON
+      `Data: Taiwan CDC open data, “Dengue daily confirmed cases since 1998” (${S.dataset || 'dengue-daily-determined-cases-1998'}, CC0)${S.file_last_modified ? ', file updated ' + S.file_last_modified.slice(0,16).replace('T',' ') : ''}; local confirmed cases by township of residence and onset date. The file holds the cases confirmed by that day and is used as the snapshot available on the origin day (origin = the day before the file date).`,
+      T.pending14 == null ? 'The open data do not include cases pending test results, so that column is empty.' : '',
+      'Cases are placed by residence, as in the backtest, because the place of infection is often missing for recent cases.',
+      cwD ? `The completeness adjustment uses the reporting delays in the same file, for onsets ${cwD[0]}${cwN ? ' (' + cwN[1] + ' cases)' : ''}.` : '',
+      'Probabilities are interpolated from 9 quantiles and are approximate (clipped to 0.02–0.98).',
+      P.method && P.method !== 'tfm' ? `Flags use the mean of the TimesFM and neighbour KDE probabilities. The cut-offs (${P.watch_p} / ${P.alert_p}) were chosen from the two-tier workload table of the 274-township backtest (see “Operational use and workload” in the validation report).` : '',
+      'Generated ' + L.generated_at + '.'].filter(Boolean).join(' ');
+    const V = L.villages;
+    if (V) {
+      document.getElementById('village-hotspots').hidden = false;
+      const pc = v => (v==null) ? '—' : Math.round(v * 100) + '%';
+      const B = V.backtest || {}, tk = B['台南高雄'] || {}, ot = B['其他縣市'] || {};
+      document.getElementById('vh-kpis').innerHTML = [
+        ['Villages with P ≥ 0.5 / ≥ 0.3', V.n_p50 + ' / ' + V.n_p30, 'of ' + V.n_villages.toLocaleString('en-US') + ' villages in Taiwan'],
+        ['Villages with local cases, past 14 days', String(V.n_with_cases14), 'By residence and onset date'],
+        ['Today’s list', V.list.length + (V.list.length === 1 ? ' village' : ' villages'), 'Top ' + V.list_k + ' with P ≥ ' + V.list_min_p],
+        ['Backtest: hit rate of the daily top 30', pc(tk.precision_at_30), 'Tainan and Kaohsiung; other counties ' + pc(ot.precision_at_30)]
+      ].map(([a,b,c]) => `<div class="kpi"><div class="label">${a}</div><div class="value">${b}</div><div class="sub">${c}</div></div>`).join('');
+      document.getElementById('vh-sub').textContent = V.list.length ? `Sorted by P; only the top ${V.list_k} villages with P ≥ ${V.list_min_p} are listed (villages with P ≥ 0.01 or with cases in the past 14 days are in dengue_ewarn/outputs/latest/dengue_village_hotspots.csv)` : `No village currently has P ≥ ${V.list_min_p}.`;
+      document.getElementById('vh-rows').innerHTML = V.list.map(x => `<tr class="${x.p_ge2_14d >= 0.5 ? 'best' : ''}"><td class="num">${x.rank}</td><td>${PL.county(x.county)}</td><td>${PL.township(x)}</td><td>${PL.village(x)}</td><td class="num">${x.cases14}</td><td>${x.last_onset || '—'}</td><td class="num"><b>${f(x.p_ge2_14d)}</b></td><td class="num">${f(x.town_p_any14)}</td></tr>`).join('');
+      if (tk.precision_at_30 != null) document.getElementById('vh-bt').innerHTML = `<b>Backtest</b> (all villages × 12 years, June–December, one origin every 2 days, only data available on the origin day): of the 30 villages with the highest P each day, on average ${pc(tk.precision_at_30)} in Tainan and Kaohsiung did get ≥ 2 new cases within 14 days, covering ${pc(tk.recall_at_30)} of all events that day (top 100: ${pc(tk.recall_at_100)}); in other counties the figures are ${pc(ot.precision_at_30)} and ${pc(ot.recall_at_30)}. For villages with 0 current cases, the ranking AUC is ${f(tk.auc_zero_case)} in Tainan and Kaohsiung and ${f(ot.auc_zero_case)} in other counties; a village’s own series carries no information there (0.50).`;
+      const C = V.calibration || [], cb = s => C.find(c => c.bin === s);
+      const c1 = cb('(0.2, 0.3]'), c2 = cb('(0.5, 0.7]'), c3 = cb('(0.7, 0.9]'), c0 = cb('(0.05, 0.1]');
+      if (c1 && c2 && c3 && c0) document.getElementById('vh-cal').innerHTML = `<b>How to interpret the probability</b>: in the backtest, the event occurred in ${pc(c1.obs)} of villages with P of 0.2–0.3, ${pc(c2.obs)} at 0.5–0.7 and ${pc(c3.obs)} at 0.7–0.9, so high values are somewhat too high; at 0.05–0.1 it occurred in ${pc(c0.obs)}, so low values are somewhat too low. The ranking is more reliable than the value itself; read the list as the order in which to visit places.`;
+      const A = V.assignment || {};
+      document.getElementById('vh-notes').textContent = `Local confirmed cases in the past 60 days: ${A.cases_60d}. Matched by coordinates to the nearest village centre in the same township because the village name is not a current one: ${A.by_nearest_centroid_60d}; excluded because they have neither a village name nor coordinates: ${A.unassigned_60d}. Data and origin as above; model ${V.model} (PLAN_erakde §11).`;
+    }
+  }catch(e){ console.warn('failed to load latest.json', e); }
+})();
+</script>
+</body></html>

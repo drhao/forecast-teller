@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from .i18n import L
+
 Q_KEYS = [f"q{k}" for k in range(10, 100, 10)]
 Q_LEVELS = [k / 100 for k in range(10, 100, 10)]
 
@@ -30,6 +32,12 @@ def prob_ge(f: dict, thr: float) -> float:
     return 0.5
 
 
+def _thr_en(label: str) -> str:
+    """'Epidemic threshold 11%' → 'epidemic threshold of 11%' (English sentences only)."""
+    i = next((k for k, c in enumerate(label) if c.isdigit()), 0)
+    return f"{label[0].lower()}{label[1:i]}of {label[i:]}" if i else label
+
+
 def pct5(p: float) -> int:
     """Round a probability to the nearest 5%."""
     return int(round(p * 20) * 5)
@@ -44,20 +52,20 @@ def threshold_outlook(forecast: list[dict], thr: float, last_observed: float, na
     H = len(forecast)
     if not above:
         p, p_ind = max(by_h), 1 - float(np.prod([1 - x for x in by_h]))
-        event, verb = "exceed", f"超過{thr_label}"
-        weekly = "各週超過的機率 " + " / ".join(f"{pct5(x)}%" for x in by_h)
+        event, verb = "exceed", L(f"超過{thr_label}", f"exceeding the {_thr_en(thr_label)}")
+        weekly = L("各週超過的機率 ", "weekly exceedance probabilities ") + " / ".join(f"{pct5(x)}%" for x in by_h)
         first = next((f["yw"] for f, x in zip(forecast, by_h) if x >= 0.5), None)
     else:
         p, p_ind = 1 - min(by_h), 1 - float(np.prod(by_h))
-        event, verb = "drop", f"降到{thr_label}以下"
-        weekly = "各週維持其上的機率 " + " / ".join(f"{pct5(x)}%" for x in by_h)
+        event, verb = "drop", L(f"降到{thr_label}以下", f"falling below the {_thr_en(thr_label)}")
+        weekly = L("各週維持其上的機率 ", "weekly probabilities of staying at or above it ") + " / ".join(f"{pct5(x)}%" for x in by_h)
         first = next((f["yw"] for f, x in zip(forecast, by_h) if x < 0.5), None)
-    label = f"未來 {H} 週內{name}{verb}的機率"
-    text = (f"{label}約 {pct5(p)}%（{weekly}；以各週機率的極值近似，假設各週誤差同向；若各週獨立則約 {pct5(p_ind)}%）"
-            + (f"。以中位數判斷最快在 {first} 當週{verb}。" if first else "。"))
+    label = L(f"未來 {H} 週內{name}{verb}的機率", f"Probability of {name} {verb} within the next {H} weeks")
+    text = (L(f"{label}約 {pct5(p)}%（{weekly}；以各週機率的極值近似，假設各週誤差同向；若各週獨立則約 {pct5(p_ind)}%）", f"{label}: about {pct5(p)}% ({weekly}; approximated by the extreme of the weekly probabilities, assuming errors move together across weeks; about {pct5(p_ind)}% if weeks were independent)")
+            + (L(f"。以中位數判斷最快在 {first} 當週{verb}。", f". Judged by the median, {verb} would come in week {first} at the earliest.") if first else L("。", ".")))
     if provisional:
-        text += "閾值為暫行水準，待疾管署正式閾值確認。"
+        text += L("閾值為暫行水準，待疾管署正式閾值確認。", " The threshold is a provisional level pending Taiwan CDC’s official threshold.")
     return {"indicator": name, "threshold": float(thr), "threshold_label": thr_label, "unit": unit, "decimals": decimals,
             "above_now": above, "event": event, "label": label, "p": round(p, 3), "p_indep": round(p_ind, 3),
             "by_h": [round(x, 3) for x in by_h], "first_week": first, "provisional": provisional, "text": text,
-            "method": "各週機率取極值（comonotonic）為主值，各週獨立為上界；機率由 9 個分位數線性內插，上下限 5%–95%"}
+            "method": L("各週機率取極值（comonotonic）為主值，各週獨立為上界；機率由 9 個分位數線性內插，上下限 5%–95%", "Headline value is the extreme of the weekly probabilities (comonotonic); independence across weeks gives the upper bound. Probabilities are linearly interpolated from 9 quantiles and capped at 5%–95%")}

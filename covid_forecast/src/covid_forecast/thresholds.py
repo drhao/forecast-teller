@@ -13,10 +13,15 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from forecast_teller.i18n import L
+
 from . import DATA_DIR
 
-RULE_TEXT = ("暫行規則（待確認）：門急診就診人次連續 3 週上升且達本波低點的 2 倍即進入流行期；進入後連續 2 週下降且低於本波峰值的一半即脫離。"
-             "疾管署宣布流行期的「流行閾值」數值尚未取得，確認後改依官方閾值，網頁在此之前不畫閾值線。")
+RULE_TEXT = L("暫行規則（待確認）：門急診就診人次連續 3 週上升且達本波低點的 2 倍即進入流行期；進入後連續 2 週下降且低於本波峰值的一半即脫離。"
+             "疾管署宣布流行期的「流行閾值」數值尚未取得，確認後改依官方閾值，網頁在此之前不畫閾值線。",
+              "Provisional rule (pending confirmation): an epidemic period starts when outpatient + ED visits rise for 3 consecutive weeks and reach 2× the trough of the current wave; "
+              "it ends after 2 consecutive weekly declines to below half of the wave’s peak. The numeric epidemic threshold Taiwan CDC uses to declare an epidemic period has not been obtained; "
+              "once confirmed, the official threshold will replace this rule. Until then, the site does not draw a threshold line.")
 RISES_TO_ENTER, TROUGH_MULT, FALLS_TO_EXIT, PEAK_FRAC = 3, 2.0, 2, 0.5
 
 

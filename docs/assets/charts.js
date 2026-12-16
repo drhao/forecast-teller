@@ -1,11 +1,12 @@
 /* 圖表模組：Chart.js 4 + 《疫情資料視覺化指引》規範（M1 不確定性帶、Pattern A/B、加深版折線色） */
 (function () {
+  const EN = document.documentElement.lang === 'en', T = (zh, en) => EN ? en : zh, COLON = EN ? ': ' : '：';
   const P = {50:'#F6F9F6',100:'#E8EEE7',200:'#D1DECF',300:'#B4C9B1',400:'#91B08C',500:'#739A6D',600:'#5D7F58',700:'#496345',800:'#374C34',900:'#253423'};
   const N = {50:'#FAFAFA',100:'#F2F3F1',200:'#E4E7E4',300:'#CACFC9',400:'#A2ABA0',500:'#7A8778',600:'#5D675B',700:'#444C43',800:'#2C312B',900:'#181B18'};
   const LINE = {primary:'#5D7F58', blue:'#587A9D', yellow:'#A8821F', teal:'#356B70', bronze:'#765A39', plum:'#7A4E5C'};
   const BAND80 = 'rgba(180,201,177,0.22)', BAND60 = 'rgba(180,201,177,0.42)';
   const ACCENT = {alert:'#BE373C', caution:'#D2962D'};
-  const FONT = "'Noto Sans TC','Noto Sans',sans-serif";
+  const FONT = EN ? "'Noto Sans','Noto Sans TC',sans-serif" : "'Noto Sans TC','Noto Sans',sans-serif";
 
   Chart.defaults.font.family = FONT;
   Chart.defaults.font.size = 11.5;
@@ -46,7 +47,14 @@
         const y = scales.y.getPixelForValue(l.at); if (!isFinite(y)) return;
         ctx.save(); ctx.strokeStyle = l.color || N[400]; ctx.setLineDash(l.dash || [4, 4]); ctx.lineWidth = l.width || 1.5;
         ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
-        if (l.label) { ctx.fillStyle = l.color || N[600]; ctx.font = `11px ${FONT}`; ctx.textAlign = 'right'; ctx.fillText(l.label, right - 4, y - 5); }
+        if (l.label) {
+          ctx.fillStyle = l.color || N[600]; ctx.font = `11px ${FONT}`;
+          if (l.labelBelow) {   // 英文標籤較長：放在線下靠左，窄圖時數值、單位、年份換到第二行
+            ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+            const lines = ctx.measureText(l.label).width > (right - left) * 0.45 ? l.label.split(/ (?=\d)/) : [l.label];
+            lines.forEach((line, i) => ctx.fillText(line, left + 4, y + 3 + i * 13));
+          } else { ctx.textAlign = 'right'; ctx.fillText(l.label, right - 4, y - 5); }
+        }
         ctx.restore();
       });
     }
@@ -54,7 +62,7 @@
   Chart.register(refLines);
 
 
-  const fmtNum = (v, d = 0) => (v == null || isNaN(v)) ? '—' : Number(v).toLocaleString('zh-TW', {minimumFractionDigits: d, maximumFractionDigits: d});
+  const fmtNum = (v, d = 0) => (v == null || isNaN(v)) ? '—' : Number(v).toLocaleString(EN ? 'en-US' : 'zh-TW', {minimumFractionDigits: d, maximumFractionDigits: d});
   const dateTick = (labels) => (val, idx, ticks) => { const s = labels[val]; if (!s) return ''; return s.slice(0, 7).replace('-', '/'); };
   const legendFilter = (item) => !String(item.text).startsWith('_');
 
@@ -77,17 +85,17 @@
     const fc = d.forecast;
     const cnyIdx = fc.filter(f => f.cny).map(f => idx[f.date]);
     const datasets = [
-      {label: '觀測值', data: obs, borderColor: LINE.primary, borderWidth: 2.5, pointRadius: pointR, pointBackgroundColor: LINE.primary, spanGaps: false, order: 1},
-      {label: '預測中位數', data: med, borderColor: LINE.primary, borderWidth: 2.5, borderDash: [6, 3], pointRadius: 0, order: 2},
-      {label: '80% 預測區間', data: hi80, borderColor: 'transparent', backgroundColor: BAND80, fill: '+1', pointRadius: 0, order: 5, borderWidth: 0},
+      {label: T('觀測值', 'Observed'), data: obs, borderColor: LINE.primary, borderWidth: 2.5, pointRadius: pointR, pointBackgroundColor: LINE.primary, spanGaps: false, order: 1},
+      {label: T('預測中位數', 'Forecast median'), data: med, borderColor: LINE.primary, borderWidth: 2.5, borderDash: [6, 3], pointRadius: 0, order: 2},
+      {label: T('80% 預測區間', '80% prediction interval'), data: hi80, borderColor: 'transparent', backgroundColor: BAND80, fill: '+1', pointRadius: 0, order: 5, borderWidth: 0},
       {label: '_lo80', data: lo80, borderColor: 'transparent', backgroundColor: 'transparent', pointRadius: 0, order: 5, borderWidth: 0},
-      {label: '60% 預測區間', data: hi60, borderColor: 'transparent', backgroundColor: BAND60, fill: '+1', pointRadius: 0, order: 4, borderWidth: 0},
+      {label: T('60% 預測區間', '60% prediction interval'), data: hi60, borderColor: 'transparent', backgroundColor: BAND60, fill: '+1', pointRadius: 0, order: 4, borderWidth: 0},
       {label: '_lo60', data: lo60, borderColor: 'transparent', backgroundColor: 'transparent', pointRadius: 0, order: 4, borderWidth: 0},
     ];
-    const vertical = [{at: originIdx, label: '預測起點 ' + d.origin_date, color: N[500]}];
-    cnyIdx.forEach(i => vertical.push({at: i, label: '春節週', color: '#A8821F', dash: [2, 3], row: 1}));
+    const vertical = [{at: originIdx, label: T('預測起點 ', 'Forecast origin ') + d.origin_date, color: N[500]}];
+    cnyIdx.forEach(i => vertical.push({at: i, label: T('春節週', 'Lunar New Year week'), color: '#A8821F', dash: [2, 3], row: 1}));
     // 警戒/流行閾值線：1.5px 紅色虛線（指引 02-line-chart），只在有閾值的指標出現
-    const horizontal = opt.threshold != null ? [{at: opt.threshold, label: opt.thresholdLabel || `流行閾值 ${opt.threshold}%`, color: opt.thresholdColor || ACCENT.alert, dash: [6, 4], width: 1.5}] : [];
+    const horizontal = opt.threshold != null ? [{at: opt.threshold, label: opt.thresholdLabel || T('流行閾值 ', 'Epidemic threshold ') + opt.threshold + '%', labelBelow: opt.thresholdLabelBelow, color: opt.thresholdColor || ACCENT.alert, dash: [6, 4], width: 1.5}] : [];
     return new Chart(canvas, {
       type: 'line', data: {labels, datasets},
       options: {
@@ -95,17 +103,17 @@
         plugins: {
           legend: {labels: {filter: legendFilter, generateLabels: chart => {
             const items = Chart.defaults.plugins.legend.labels.generateLabels(chart).filter(legendFilter);
-            items.forEach(it => { if (it.text.includes('預測區間')) { it.pointStyle = 'rect'; it.fillStyle = it.text.startsWith('80') ? 'rgba(180,201,177,0.5)' : 'rgba(180,201,177,0.9)'; it.strokeStyle = 'transparent'; } else { it.pointStyle = 'line'; } });
+            items.forEach(it => { if (it.text.includes(T('預測區間', 'prediction interval'))) { it.pointStyle = 'rect'; it.fillStyle = it.text.startsWith('80') ? 'rgba(180,201,177,0.5)' : 'rgba(180,201,177,0.9)'; it.strokeStyle = 'transparent'; } else { it.pointStyle = 'line'; } });
             return items; }}},
           refLines: {vertical, horizontal},
           tooltip: {filter: item => !String(item.dataset.label).startsWith('_') && item.parsed.y != null,
             callbacks: {
-              title: items => items.length ? labels[items[0].dataIndex] + (fc.find(f => idx[f.date] === items[0].dataIndex) ? '（預測）' : '') : '',
-              label: item => `${item.dataset.label}：${fmtNum(item.parsed.y, dec)} ${unit}`,
+              title: items => items.length ? labels[items[0].dataIndex] + (fc.find(f => idx[f.date] === items[0].dataIndex) ? T('（預測）', ' (forecast)') : '') : '',
+              label: item => `${item.dataset.label}${COLON}${fmtNum(item.parsed.y, dec)} ${unit}`,
               afterBody: items => { const i = items[0]?.dataIndex; const f = fc.find(x => idx[x.date] === i); if (!f) return [];
-                const rows = [`q10–q90：${fmtNum(f.q10, dec)} – ${fmtNum(f.q90, dec)}`, `q20–q80：${fmtNum(f.q20, dec)} – ${fmtNum(f.q80, dec)}`];
-                if (f.observed != null) rows.push(`實際（已完整）：${fmtNum(f.observed, dec)} ${unit}`);
-                if (f.cny) rows.push('春節週'); return rows; }
+                const rows = [`q10–q90${COLON}${fmtNum(f.q10, dec)} – ${fmtNum(f.q90, dec)}`, `q20–q80${COLON}${fmtNum(f.q20, dec)} – ${fmtNum(f.q80, dec)}`];
+                if (f.observed != null) rows.push(`${T('實際（已完整）', 'Actual (complete)')}${COLON}${fmtNum(f.observed, dec)} ${unit}`);
+                if (f.cny) rows.push(T('春節週', 'Lunar New Year week')); return rows; }
             }}
         },
         scales: {
@@ -134,7 +142,7 @@
     return new Chart(canvas, {
       type: 'line', data: {labels: opt.labels || ['1', '2', '3', '4'], datasets},
       options: {responsive: true, maintainAspectRatio: false, interaction: {mode: 'index', intersect: false},
-        plugins: {refLines: opt.refLines || {}, tooltip: {callbacks: {title: it => `${opt.xLabel || 'h'} = ${it[0].label}`, label: it => `${it.dataset.label}：${fmt(it.parsed.y)}`}}},
+        plugins: {refLines: opt.refLines || {}, tooltip: {callbacks: {title: it => `${opt.xLabel || 'h'} = ${it[0].label}`, label: it => `${it.dataset.label}${COLON}${fmt(it.parsed.y)}`}}},
         scales: {x: {grid: {display: false}, title: {display: !!opt.xLabel, text: opt.xLabel, color: N[500], font: {size: 11}}, border: {color: N[300]}},
                  y: {beginAtZero: opt.yMin == null, min: opt.yMin, max: opt.yMax, grid: {color: N[200]}, border: {display: false}, ticks: {callback: fmt}, title: {display: !!opt.yLabel, text: opt.yLabel, color: N[500], font: {size: 11}}}}}
     });
@@ -151,17 +159,17 @@
     const dec = opt.decimals ?? 0, unit = opt.unit || '';
     const labels = rows.map(r => r.date);
     const datasets = [
-      {label: '實際值', data: rows.map(r => r.y), borderColor: N[700], borderWidth: 2, pointRadius: 0, order: 1},
-      {label: '預測中位數', data: rows.map(r => r.median), borderColor: LINE.primary, borderWidth: 2.5, borderDash: [6, 3], pointRadius: 0, order: 2},
-      {label: '80% 預測區間', data: rows.map(r => r.q90), borderColor: 'transparent', backgroundColor: BAND80, fill: '+1', pointRadius: 0, borderWidth: 0, order: 5},
+      {label: T('實際值', 'Actual'), data: rows.map(r => r.y), borderColor: N[700], borderWidth: 2, pointRadius: 0, order: 1},
+      {label: T('預測中位數', 'Forecast median'), data: rows.map(r => r.median), borderColor: LINE.primary, borderWidth: 2.5, borderDash: [6, 3], pointRadius: 0, order: 2},
+      {label: T('80% 預測區間', '80% prediction interval'), data: rows.map(r => r.q90), borderColor: 'transparent', backgroundColor: BAND80, fill: '+1', pointRadius: 0, borderWidth: 0, order: 5},
       {label: '_lo', data: rows.map(r => r.q10), borderColor: 'transparent', backgroundColor: 'transparent', pointRadius: 0, borderWidth: 0, order: 5},
     ];
     if (opt.showNaive) datasets.push({label: 'last-value naive', data: rows.map(r => r.naive), borderColor: N[400], borderWidth: 1.5, borderDash: [3, 3], pointRadius: 0, order: 3});
     return new Chart(canvas, {type: 'line', data: {labels, datasets},
       options: {responsive: true, maintainAspectRatio: false, interaction: {mode: 'index', intersect: false},
         plugins: {legend: {labels: {filter: legendFilter, generateLabels: chart => { const items = Chart.defaults.plugins.legend.labels.generateLabels(chart).filter(legendFilter);
-            items.forEach(it => { if (it.text.includes('區間')) { it.pointStyle = 'rect'; it.fillStyle = 'rgba(180,201,177,0.6)'; it.strokeStyle = 'transparent'; } else it.pointStyle = 'line'; }); return items; }}},
-          tooltip: {filter: it => !String(it.dataset.label).startsWith('_'), callbacks: {label: it => `${it.dataset.label}：${fmtNum(it.parsed.y, dec)} ${unit}`}}},
+            items.forEach(it => { if (it.text.includes(T('區間', 'interval'))) { it.pointStyle = 'rect'; it.fillStyle = 'rgba(180,201,177,0.6)'; it.strokeStyle = 'transparent'; } else it.pointStyle = 'line'; }); return items; }}},
+          tooltip: {filter: it => !String(it.dataset.label).startsWith('_'), callbacks: {label: it => `${it.dataset.label}${COLON}${fmtNum(it.parsed.y, dec)} ${unit}`}}},
         scales: {x: {grid: {display: false}, ticks: {maxTicksLimit: 10, maxRotation: 0, callback: dateTick(labels)}, border: {color: N[300]}},
                  y: {beginAtZero: true, grid: {color: N[200]}, border: {display: false}, ticks: {callback: v => fmtNum(v, dec)}}}}
     });

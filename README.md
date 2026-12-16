@@ -66,8 +66,10 @@ python scripts/forecast_now.py --joint nhi_out_ili nhi_er_ili rods_ili --covaria
 | `docs/covid/` | 新冠：同上四頁（門急診 = NIDSS 健保門診 + 急診；流行閾值待確認，以暫行規則標示） | `covid_forecast/scripts/build_site.py` |
 | `docs/ev/` | 腸病毒：同上四頁（門急診合計 = 健保門診 + RODS 急診；流行閾值依年設定） | `ev_forecast/scripts/build_site.py` |
 | `docs/dengue/` | 登革熱：`index.html` 每日預警、`report.html` 驗證報告、`method.html` 方法、`latest.json`、`data.json` | `dengue_ewarn/scripts/build_site.py`、`daily_update.sh` |
+| `docs/en/` | 英文版（2026-12-16 起）：路徑與中文版相同，`docs/en/index.html`、`docs/en/{flu,covid,ev,dengue}/`；右上角可切換到同一頁的另一語言 | 產生的頁面：同一支 `build_site.py` 加 `FT_LANG=en`，在中文版之後跑；`index.html`、`backtest.html` 與總覽為手寫靜態頁 |
 | `docs/assets/nav.js` | **導覽列唯一來源**：網站地圖與兩層頁首；各頁只放 `<header class="masthead" data-disease=… data-page=…>` | 手改 |
 | `docs/assets/epi.css`、`charts.js` | 共用樣式與圖表（`window.EPI`） | 手改 |
+| `docs/assets/places_en.json`、`places_en.js` | 英文頁用的縣市、鄉鎮、村里英文名與查詢函式 | `scripts/build_places_en.py`（村里界圖更新時才需重跑） |
 
 產生的頁面（報告、方法、登革熱三頁）用 `src/forecast_teller/site_common.py` 的 `page_head`、`method_page`；手寫的預測頁與回測頁直接放 header 與 `nav.js`。新增疾病或頁面時改 `nav.js` 的 `SITE` 與 `site_common.DISEASE_NAME`。
 

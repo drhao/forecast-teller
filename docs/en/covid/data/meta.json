@@ -1,0 +1,176 @@
+{
+ "generated_at": "2026-12-16T17:24+08:00",
+ "coverage": {
+  "nhi": {
+   "raw_first": "202127",
+   "raw_last": "202649",
+   "first_complete": "202127",
+   "last_complete": "202649"
+  },
+  "rods": {
+   "raw_first": "202220",
+   "raw_last": "202649",
+   "first_complete": "202235",
+   "last_complete": "202649",
+   "gate": "nhi"
+  },
+  "nidss": {
+   "raw_first": "202127",
+   "raw_last": "202649",
+   "first_complete": "202128",
+   "last_complete": "202649",
+   "gate": "nhi"
+  },
+  "severe": {
+   "raw_first": "202434",
+   "raw_last": "202650",
+   "first_complete": "202435",
+   "last_complete": "202646",
+   "lag_weeks": 3
+  },
+  "resp": {
+   "first": "202502",
+   "last": "202647",
+   "source": "influenza panel (RESP_LAB.csv, SARS-CoV-2 positives)"
+  },
+  "primary": "covid_oe",
+  "opendata": [
+   {
+    "dataset": "hi-visit-covid-19",
+    "url": "https://od.cdc.gov.tw/eic/NHI_COVID-19.csv",
+    "last_modified": "2026-12-15 06:17 (UTC+8)",
+    "stale": false,
+    "rows": 96120
+   },
+   {
+    "dataset": "rods-covid-19",
+    "url": "https://od.cdc.gov.tw/eic/RODS_COVID-19.csv",
+    "last_modified": "2026-12-15 06:12 (UTC+8)",
+    "stale": false,
+    "rows": 14585
+   },
+   {
+    "dataset": "aagstable-weekly-19sc",
+    "url": "https://od.cdc.gov.tw/eic/Weekly_Age_County_Gender_19SC.csv",
+    "last_modified": "2026-12-16 07:09 (UTC+8)",
+    "stale": false,
+    "rows": 2833
+   }
+  ],
+  "regions": [],
+  "n_weeks": 311,
+  "age_groups_nhi": [
+   "0~2",
+   "13~15",
+   "16~18",
+   "19~24",
+   "25~64",
+   "3~6",
+   "65+",
+   "7~12"
+  ],
+  "age_groups_rods": [
+   "0~6",
+   "13~18",
+   "19~64",
+   "65+",
+   "7~12"
+  ],
+  "counties": 22
+ },
+ "calibration": {
+  "rows": [
+   {
+    "yw": "202622",
+    "official": 1000,
+    "nidss_oe": 1149,
+    "out": 1099,
+    "rods": 28,
+    "alt": 1127,
+    "diff_nidss_pct": 14.9,
+    "diff_alt_pct": 12.7
+   },
+   {
+    "yw": "202628",
+    "official": 4766,
+    "nidss_oe": 5224,
+    "out": 4393,
+    "rods": 520,
+    "alt": 4913,
+    "diff_nidss_pct": 9.6,
+    "diff_alt_pct": 3.1
+   },
+   {
+    "yw": "202629",
+    "official": 10605,
+    "nidss_oe": 11341,
+    "out": 9663,
+    "rods": 1029,
+    "alt": 10692,
+    "diff_nidss_pct": 6.9,
+    "diff_alt_pct": 0.8
+   },
+   {
+    "yw": "202630",
+    "official": 18990,
+    "nidss_oe": 19971,
+    "out": 17237,
+    "rods": 1669,
+    "alt": 18906,
+    "diff_nidss_pct": 5.2,
+    "diff_alt_pct": -0.4
+   },
+   {
+    "yw": "202631",
+    "official": 24645,
+    "nidss_oe": 26087,
+    "out": 22601,
+    "rods": 2105,
+    "alt": 24706,
+    "diff_nidss_pct": 5.9,
+    "diff_alt_pct": 0.2
+   },
+   {
+    "yw": "202633",
+    "official": 24995,
+    "nidss_oe": 26228,
+    "out": 23131,
+    "rods": 1881,
+    "alt": 25012,
+    "diff_nidss_pct": 4.9,
+    "diff_alt_pct": 0.1
+   },
+   {
+    "yw": "202635",
+    "official": 20199,
+    "nidss_oe": 21277,
+    "out": 18660,
+    "rods": 1495,
+    "alt": 20155,
+    "diff_nidss_pct": 5.3,
+    "diff_alt_pct": -0.2
+   }
+  ],
+  "mean_diff_nidss_pct": 7.5,
+  "mean_diff_alt_pct": 2.3,
+  "min_diff_alt_pct": -0.4,
+  "max_diff_alt_pct": 12.7
+ },
+ "backtest_window": {
+  "start": "202127",
+  "end": "202649",
+  "origin_start": "202401",
+  "origins": 141
+ },
+ "model": {
+  "name": "TimesFM 3.0",
+  "checkpoint": "google/timesfm-3.0-pytorch",
+  "license": "timesfm-non-commercial-license-v1.0: non-commercial, non-production use"
+ },
+ "best_config": "tfm_cov_hol",
+ "best_label": "TimesFM + holiday days",
+ "rule": "Provisional rule (pending confirmation): an epidemic period starts when outpatient + ED visits rise for 3 consecutive weeks and reach 2× the trough of the current wave; it ends after 2 consecutive weekly declines to below half of the wave’s peak. The numeric epidemic threshold Taiwan CDC uses to declare an epidemic period has not been obtained; once confirmed, the official threshold will replace this rule. Until then, the site does not draw a threshold line.",
+ "thresholds_by_year": {
+  "2026": null
+ }
+}
