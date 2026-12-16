@@ -114,7 +114,7 @@ forecast-teller/
 | `nidds` | NIDDS_487A.csv | cp950 | 200302–202640 → 200302–202636 | 個案清單、發病週；沒有列的週是真實 0（zero-fill）；回補延遲 → `DEFAULT_LAG["nidds"] = 3`，尾端多刪 3 週 |
 | `lab` | INFLUENZA_TYPE_YW.csv（A/B/未分型）、INFLUENZA_MON_TYPE_YW.csv（檢驗件數） | cp950 | 201453–202640 → 201502–202639 | **來源名稱是「實驗室自動通報系統（LARS）」，不是合約實驗室**；合約實驗室資料日後再加 |
 | `resp` | RESP_LAB.csv | UTF-8-sig | 202501–202638 → 202502–202637 | 社區合約實驗室多重 PCR，每週約 250 件檢體；**由 `scripts/fetch_resp_lab.py` 從 NIDSS 網站抓**（`hcJson.push` 內嵌資料，未來週是 `undefined` 要換成 `null`）；網站會回補修正過去週，所以整份重抓並以長格式記錄在 `data/resp_lab_history.csv`（`fetched_on` × `yw`）；檔內有預填的空白未來列要丟掉；`resp_*` 欄；`DEFAULT_LAG["resp"] = 1` |
-| — | tw_holiday.csv | UTF-8 | 到 2026-12-27 | 2021 與 2023–2025 的節日名稱放在 `holidayCategory` 而非 `name`，春節判斷要同時比對兩欄；2027 以後只有春節日期外推（`covariates.LNY_DATES`，假日天數假設 5 天），**2027 官方行事曆公布後要延伸此檔並重跑** |
+| — | tw_holiday.csv | UTF-8 | 到 2027-12-31 | 2021 與 2023–2025 的節日名稱放在 `holidayCategory` 而非 `name`，春節判斷要同時比對兩欄；2025 年起落在週六日的節日一律標「星期六、星期日」，因為標節日名稱會被算進平日假日天數；2028 以後只有春節日期外推（`covariates.LNY_DATES`，假日天數假設 5 天），**2027 官方行事曆公布後要延伸此檔並重跑** |
 | — | date_week_mapping.csv | UTF-8 | — | 日期 ↔ 疫情週對應 |
 
 - 疫情週：台灣疾管署定義，週日起算，部分年份有第 53 週；2009 以前以日曆錨定。工具在 `weeks.py`（`yw_range`、`next_weeks`、`week_start`、`yw_of_date`、`seasonal_phase`）。
