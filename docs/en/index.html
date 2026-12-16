@@ -63,7 +63,7 @@ function dengueCard(L, PL) {
 const DZ = [
   {key: 'flu', name: 'Influenza-like illness', path: 'flu/', data: 'flu/data/latest.json',
    pick: L => L.combined || L.indicators[0],
-   status: L => { const r = L.indicators.find(i => i.key === 'rods_ili_pct'); return r && r.last_observed >= r.threshold ? ['on', `Epidemic period (RODS ${fmt(r.last_observed, 1)}%)`] : ['off', `Non-epidemic (RODS ${r ? fmt(r.last_observed, 1) : '—'}%)`]; }},
+   status: L => { const r = L.indicators.find(i => i.key === 'rods_ili_pct'); return r && r.above_threshold ? ['on', `Epidemic period (RODS ${fmt(r.last_observed, 1)}%)`] : ['off', `Non-epidemic (RODS ${r ? fmt(r.last_observed, 1) : '—'}%)`]; }},
   {key: 'covid', name: 'COVID-19', path: 'covid/', data: 'covid/data/latest.json',
    pick: L => L.indicators.find(i => i.key === 'covid_oe'),
    status: L => L.status.in_period ? ['on', 'Epidemic period (provisional rule)'] : ['off', 'Non-epidemic (provisional rule)']},

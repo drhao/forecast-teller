@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from forecast_teller import OUTPUT_DIR, PROCESSED_DIR, ROOT  # noqa: E402
 from forecast_teller.backtest import DEFAULT_THRESHOLDS, SEGMENTS, segment_of, threshold_note  # noqa: E402
 from forecast_teller.outlook import path_shape, shape_text, headline_outlook
-from forecast_teller.threshold_probs import threshold_outlook  # noqa: E402
+from forecast_teller.threshold_probs import drop_raw, flag_threshold, raw_forecast, threshold_outlook  # noqa: E402
 from forecast_teller.i18n import EN, L, closure_name, county, days, holiday_name, ordinal  # noqa: E402
 from forecast_teller.site_common import THRESHOLD_PROB_LINE, method_page, page_head, reading_items, relabel_backtest, site_root, table, ul  # noqa: E402
 
@@ -102,7 +102,10 @@ def build_latest(nat: pd.DataFrame) -> dict:
         last_obs_at_origin = r(nat[key].loc[origin], nd)
         extra = {"threshold": RTHR, "threshold_label": L(f"流行閾值 {RTHR:g}%", f"Epidemic threshold {RTHR:g}%")} if key == "rods_ili_pct" else {}
         out.append({"key": key, **IND[key], "config": cfg, "origin_yw": origin, "origin_date": ds(origin),
-                    "last_observed": last_obs_at_origin, "history": history, "forecast": forecast, **extra})
+                    "last_observed": last_obs_at_origin, "history": history, "forecast": forecast,
+                    "raw": raw_forecast(rows, nat[key].loc[origin]), **extra})
+        if extra:
+            flag_threshold(out[-1])
     combined = combine_out_er(out)
     return {"indicators": out, "combined": combined}
 
@@ -331,7 +334,7 @@ def build_narrative(nat: pd.DataFrame, latest: dict) -> dict:
     shape = shape_text(sh, fc, meds, fmt0, L("人次", 'visits'))
     fut.append(L(f"門診人次：{shape}。下週高於本週的機率{pct_txt(p_up1)}，第 1 週 80% 區間 {fmt0(fc[0]['q10'])}–{fmt0(fc[0]['q90'])} 人次。", f"Outpatient visits: {shape}. Probability that next week is higher than this week {pct_txt(p_up1)}; week-1 80% interval {fmt0(fc[0]['q10'])}–{fmt0(fc[0]['q90'])} visits."))
     # --- outlook: RODS threshold probability
-    rf = rods["forecast"]; probs = [prob_ge(f, thr) for f in rf]
+    rf = rods["forecast"]; probs = [prob_ge(f, thr) for f in rods["raw"]["forecast"]]
     r_path = " → ".join(f"{f['median']:.1f}" for f in rf)
     fut.append(L(f"RODS 急診類流感%：中位數 {r_path}%；"
                f"{'維持在' if s_rods.iloc[-1] >= thr else '達到'}流行閾值 {thr:g}% 以上的機率第 1 週{pct_txt(probs[0])}、第 4 週{pct_txt(probs[3])}。", f"RODS ED ILI%: median {r_path}%; "
@@ -625,8 +628,9 @@ def main():
     now = dt.datetime.now().astimezone().isoformat(timespec="minutes")
     latest = build_latest(nat); latest["generated_at"] = now
     rods = next(i for i in latest["indicators"] if i["key"] == "rods_ili_pct")
-    latest["threshold_outlook"] = threshold_outlook(rods["forecast"], RTHR, rods["last_observed"], L("RODS 急診類流感%", 'RODS ED ILI%'), L(f"流行閾值 {RTHR:g}%", f"Epidemic threshold {RTHR:g}%"), "%", 1)
+    latest["threshold_outlook"] = threshold_outlook(rods["raw"]["forecast"], RTHR, rods["raw"]["last_observed"], L("RODS 急診類流感%", 'RODS ED ILI%'), L(f"流行閾值 {RTHR:g}%", f"Epidemic threshold {RTHR:g}%"), "%", 1)
     latest["narrative"] = build_narrative(nat, latest)
+    drop_raw(latest)
     try:
         if EN:   # the Chinese build runs first; relabel what it published
             bt = relabel_backtest(json.loads((ROOT / "docs/flu/data/backtest.json").read_text(encoding="utf-8")), IND, CONFIG_LABELS, SEG_LABELS, threshold_note)

@@ -32,6 +32,26 @@ def prob_ge(f: dict, thr: float) -> float:
     return 0.5
 
 
+def raw_forecast(rows, last_observed: float) -> dict:
+    """Unrounded forecast path and last observation of one indicator, for every comparison with a threshold.
+    The page JSON stores values rounded for display: a median of 10.98% is shown as 11.0% but has not reached 11%."""
+    return {"forecast": [{"yw": str(x.target_yw), "median": float(x["median"]), **{k: float(x[k]) for k in Q_KEYS}}
+                         for _, x in rows.iterrows()], "last_observed": float(last_observed)}
+
+
+def flag_threshold(ind: dict) -> None:
+    """Add above_threshold (indicator and per week), judged on ind["raw"]; the pages read these flags."""
+    ind["above_threshold"] = ind["raw"]["last_observed"] >= float(ind["threshold"])
+    for f, x in zip(ind["forecast"], ind["raw"]["forecast"]):
+        f["above_threshold"] = x["median"] >= float(f.get("threshold") or ind["threshold"])
+
+
+def drop_raw(latest: dict) -> None:
+    """Remove the unrounded values before the JSON is written."""
+    for i in latest["indicators"]:
+        i.pop("raw", None)
+
+
 def _thr_en(label: str) -> str:
     """'Epidemic threshold 11%' → 'epidemic threshold of 11%' (English sentences only)."""
     i = next((k for k, c in enumerate(label) if c.isdigit()), 0)

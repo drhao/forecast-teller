@@ -61,7 +61,7 @@ function dengueCard(L) {
 const DZ = [
   {key: 'flu', name: '類流感', path: 'flu/', data: 'flu/data/latest.json',
    pick: L => L.combined || L.indicators[0],
-   status: L => { const r = L.indicators.find(i => i.key === 'rods_ili_pct'); return r && r.last_observed >= r.threshold ? ['on', `流行期（RODS ${fmt(r.last_observed, 1)}%）`] : ['off', `非流行期（RODS ${r ? fmt(r.last_observed, 1) : '—'}%）`]; }},
+   status: L => { const r = L.indicators.find(i => i.key === 'rods_ili_pct'); return r && r.above_threshold ? ['on', `流行期（RODS ${fmt(r.last_observed, 1)}%）`] : ['off', `非流行期（RODS ${r ? fmt(r.last_observed, 1) : '—'}%）`]; }},
   {key: 'covid', name: '新冠', path: 'covid/', data: 'covid/data/latest.json',
    pick: L => L.indicators.find(i => i.key === 'covid_oe'),
    status: L => L.status.in_period ? ['on', '流行期（暫行規則）'] : ['off', '非流行期（暫行規則）']},

@@ -11,7 +11,7 @@ import pandas as pd
 from forecast_teller.backtest import SEGMENTS, segment_of
 from forecast_teller.covariates import holiday_weekly
 from forecast_teller.outlook import path_shape, shape_text, headline_outlook
-from forecast_teller.threshold_probs import threshold_outlook
+from forecast_teller.threshold_probs import drop_raw, flag_threshold, raw_forecast, threshold_outlook
 from forecast_teller.i18n import EN, L, days, drop_zh, ordinal
 from forecast_teller.site_common import THRESHOLD_PROB_LINE, method_page, od_source, page_head, reading_items, relabel_backtest, site_root, table, ul
 from forecast_teller.weeks import week_start
@@ -95,7 +95,10 @@ def build_latest(nat: pd.DataFrame, config_labels: dict[str, str]) -> dict:
             thr = threshold_for(tw[0], thr_tab)
             extra = {"threshold": thr, "threshold_label": L(f"流行閾值 {thr:,.0f} 人次（{tw[0][:4]} 年）", f"Epidemic threshold {thr:,.0f} visits ({tw[0][:4]})")}
         out.append({"key": key, **IND[key], "config": config_labels.get(key, ""), "mode": str(rows["mode"].iloc[0]), "origin_yw": origin,
-                    "origin_date": ds(origin), "last_observed": r(nat[key].loc[origin], nd), "history": history, "forecast": forecast, **extra})
+                    "origin_date": ds(origin), "last_observed": r(nat[key].loc[origin], nd), "history": history, "forecast": forecast,
+                    "raw": raw_forecast(rows, nat[key].loc[origin]), **extra})
+        if extra:
+            flag_threshold(out[-1])
     # epidemic-period status from the rule
     oe = nat[PRIMARY].dropna()
     fl = epidemic_flags(oe)
@@ -198,7 +201,8 @@ def build_narrative(nat: pd.DataFrame, latest: dict, calib: dict) -> dict:
         cur.append(L("本週在寒假期間，歷史上寒假與春節後就診人次每週下降 10–15%。", 'This week is in the winter break; historically, visits fall by 10–15% per week during the winter break and after Lunar New Year.'))
     # --- outlook
     fc = oe["forecast"]; meds = [f["median"] for f in fc]; last = oe["last_observed"]
-    probs = [prob_ge(f, f["threshold"] or thr) for f in fc]
+    raw = oe["raw"]["forecast"]; raw_meds = [x["median"] for x in raw]   # unrounded, for threshold comparisons
+    probs = [prob_ge(x, f["threshold"] or thr) for f, x in zip(fc, raw)]
     p_up1 = prob_ge(fc[0], last)
     sh = path_shape(last, meds)
     shape = shape_text(sh, fc, meds, fmt0, L("人次", 'visits'))
@@ -206,7 +210,7 @@ def build_narrative(nat: pd.DataFrame, latest: dict, calib: dict) -> dict:
     ptxt = L("、", ', ').join(L(f"第 {i + 1} 週{pct_txt(p)}", f"{pct_txt(p)} in week {i + 1}") for i, p in enumerate(probs))
     first = next((i for i, p in enumerate(probs) if p >= 0.5), None)
     if st["in_period"]:
-        fut.append(L(f"維持在流行閾值 {fmt0(thr)} 人次以上的機率：{ptxt}。", f"Probability of staying at or above the epidemic threshold of {fmt0(thr)} visits: {ptxt}. ") + (L(f"中位數自第 {[i for i, m in enumerate(meds) if m < thr][0] + 1} 週起低於閾值，若連續 2 週低於即脫離流行期。", f"The median falls below the threshold from week {[i for i, m in enumerate(meds) if m < thr][0] + 1}; the epidemic period ends after 2 consecutive weeks below it.") if any(m < thr for m in meds) else L("中位數 4 週內都在閾值之上。", 'The median stays at or above the threshold throughout the 4 weeks.')))
+        fut.append(L(f"維持在流行閾值 {fmt0(thr)} 人次以上的機率：{ptxt}。", f"Probability of staying at or above the epidemic threshold of {fmt0(thr)} visits: {ptxt}. ") + (L(f"中位數自第 {[i for i, m in enumerate(raw_meds) if m < thr][0] + 1} 週起低於閾值，若連續 2 週低於即脫離流行期。", f"The median falls below the threshold from week {[i for i, m in enumerate(raw_meds) if m < thr][0] + 1}; the epidemic period ends after 2 consecutive weeks below it.") if any(m < thr for m in raw_meds) else L("中位數 4 週內都在閾值之上。", 'The median stays at or above the threshold throughout the 4 weeks.')))
     else:
         fut.append(L(f"達到流行閾值 {fmt0(thr)} 人次的機率：{ptxt}。", f"Probability of reaching the epidemic threshold of {fmt0(thr)} visits: {ptxt}. ") + (L(f"以中位數判斷最快在第 {first + 1} 週（{fc[first]['yw']}，{fc[first]['date']} 起）達閾值、進入流行期。", f"Judged by the median, the threshold is reached and the epidemic period starts in week {first + 1} ({fc[first]['yw']}, week of {fc[first]['date']}) at the earliest.") if first is not None else L("4 週內中位數都未達閾值。", 'The median stays below the threshold throughout the 4 weeks.')))
     if latest.get("threshold_outlook"):
@@ -551,8 +555,9 @@ def main(config_labels: dict[str, str]):
     calib = calibration(nat)
     latest = build_latest(nat, config_labels); latest["generated_at"] = now
     prim = next(i for i in latest["indicators"] if i["key"] == PRIMARY)
-    latest["threshold_outlook"] = threshold_outlook(prim["forecast"], prim["threshold"], prim["last_observed"], L("門急診合計", 'outpatient + ED visits'), L(f"流行閾值 {prim['threshold']:,.0f} 人次", f"Epidemic threshold {prim['threshold']:,.0f} visits"), L("人次", 'visits'), 0)
+    latest["threshold_outlook"] = threshold_outlook(prim["raw"]["forecast"], prim["threshold"], prim["raw"]["last_observed"], L("門急診合計", 'outpatient + ED visits'), L(f"流行閾值 {prim['threshold']:,.0f} 人次", f"Epidemic threshold {prim['threshold']:,.0f} visits"), L("人次", 'visits'), 0)
     latest["narrative"] = build_narrative(nat, latest, calib)
+    drop_raw(latest)
     try:
         if EN:   # the Chinese build runs first; relabel what it published
             bt = relabel_backtest(json.loads((REPO / "docs/ev/data/backtest.json").read_text(encoding="utf-8")), IND, CONFIG_LABELS, SEG_LABELS, thr_note)

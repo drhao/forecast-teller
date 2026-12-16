@@ -10,7 +10,7 @@ import pandas as pd
 
 from forecast_teller.backtest import SEGMENTS, segment_of
 from forecast_teller.outlook import path_shape, shape_text, headline_outlook
-from forecast_teller.threshold_probs import threshold_outlook
+from forecast_teller.threshold_probs import drop_raw, raw_forecast, threshold_outlook
 from forecast_teller.i18n import EN, L, days, drop_zh, ordinal, press_date
 from forecast_teller.site_common import THRESHOLD_PROB_LINE, method_page, od_source, page_head, reading_items, relabel_backtest, site_root, table, ul
 from forecast_teller.weeks import week_start
@@ -101,7 +101,8 @@ def build_latest(nat: pd.DataFrame, config_labels: dict[str, str]) -> dict:
         if key == PRIMARY:
             extra = {"level": r(level, 0), "level_label": (L("暫行脫離水準（本波峰值一半）", 'Provisional exit level (half the wave peak)') if in_p else L("暫行進入水準（本波低點 2 倍）", 'Provisional entry level (2× the wave trough)')) + L(f" {level:,.0f} 人次", f" {level:,.0f} visits")}
         out.append({"key": key, **IND[key], "config": config_labels.get(key, ""), "mode": str(rows["mode"].iloc[0]), "origin_yw": origin,
-                    "origin_date": ds(origin), "last_observed": r(nat[key].loc[origin], nd), "history": history, "forecast": forecast, **extra})
+                    "origin_date": ds(origin), "last_observed": r(nat[key].loc[origin], nd), "history": history, "forecast": forecast,
+                    "raw": raw_forecast(rows, nat[key].loc[origin]), **extra})
     per = periods(fl)
     status = {"in_period": in_p, "week": str(oe.index[-1]), "level": level, "trough": float(fl["trough"].iloc[-1]), "peak": float(fl["peak"].iloc[-1]),
               "rises": int(fl["rises"].iloc[-1]), "falls": int(fl["falls"].iloc[-1]),
@@ -209,14 +210,15 @@ def build_narrative(nat: pd.DataFrame, latest: dict, calib: dict) -> dict:
     # --- outlook
     fc = oe["forecast"]; meds = [f["median"] for f in fc]; last = oe["last_observed"]
     p_up = [prob_ge(f, last) for f in fc]
-    p_lvl = [prob_ge(f, st["level"]) for f in fc]
+    raw = oe["raw"]["forecast"]; raw_meds = [x["median"] for x in raw]   # unrounded, for level comparisons
+    p_lvl = [prob_ge(x, st["level"]) for x in raw]
     sh = path_shape(last, meds)
     shape = shape_text(sh, fc, meds, fmt0, L("人次", 'visits'))
     fut.append(L(f"門急診合計：{shape}。下週高於本週的機率{pct_txt(p_up[0])}，第 1 週 80% 區間 {fmt0(fc[0]['q10'])}–{fmt0(fc[0]['q90'])} 人次。", f"Outpatient + ED: {shape}. Probability that next week is higher than this week {pct_txt(p_up[0])}; week-1 80% interval {fmt0(fc[0]['q10'])}–{fmt0(fc[0]['q90'])} visits."))
     fut.append(L("高於目前水準（", 'Probability of exceeding the current level (') + fmt0(last) + L(" 人次）的機率：", ' visits): ') + L("、", ', ').join(L(f"第 {i + 1} 週{pct_txt(p)}", f"{pct_txt(p)} in week {i + 1}") for i, p in enumerate(p_up)) + L("。", '.'))
     if st["in_period"]:
         fut.append(L(f"維持在暫行脫離水準 {fmt0(st['level'])} 人次以上的機率：", f"Probability of staying at or above the provisional exit level of {fmt0(st['level'])} visits: ") + L("、", ', ').join(L(f"第 {i + 1} 週{pct_txt(p)}", f"{pct_txt(p)} in week {i + 1}") for i, p in enumerate(p_lvl)) +
-                   L("。", '. ') + (L(f"中位數自第 {[i for i, m in enumerate(meds) if m < st['level']][0] + 1} 週起低於脫離水準，若同時連續 2 週下降即脫離流行期。", f"The median falls below the exit level from week {[i for i, m in enumerate(meds) if m < st['level']][0] + 1}; the epidemic period ends if visits also decline for 2 consecutive weeks.") if any(m < st["level"] for m in meds) else L("中位數 4 週內都在脫離水準之上。", 'The median stays at or above the exit level throughout the 4 weeks.')))
+                   L("。", '. ') + (L(f"中位數自第 {[i for i, m in enumerate(raw_meds) if m < st['level']][0] + 1} 週起低於脫離水準，若同時連續 2 週下降即脫離流行期。", f"The median falls below the exit level from week {[i for i, m in enumerate(raw_meds) if m < st['level']][0] + 1}; the epidemic period ends if visits also decline for 2 consecutive weeks.") if any(m < st["level"] for m in raw_meds) else L("中位數 4 週內都在脫離水準之上。", 'The median stays at or above the exit level throughout the 4 weeks.')))
     else:
         first = next((i for i, p in enumerate(p_lvl) if p >= 0.5), None)
         fut.append(L(f"達暫行進入水準 {fmt0(st['level'])} 人次的機率：", f"Probability of reaching the provisional entry level of {fmt0(st['level'])} visits: ") + L("、", ', ').join(L(f"第 {i + 1} 週{pct_txt(p)}", f"{pct_txt(p)} in week {i + 1}") for i, p in enumerate(p_lvl)) +
@@ -552,8 +554,9 @@ def main(config_labels: dict[str, str]):
     latest = build_latest(nat, config_labels); latest["generated_at"] = now
     prim = next(i for i in latest["indicators"] if i["key"] == PRIMARY); st = latest["status"]
     lvl_label = (L("暫行脫離水準", 'Provisional exit level') if st["in_period"] else L("暫行進入水準", 'Provisional entry level')) + L(f" {st['level']:,.0f} 人次", f" {st['level']:,.0f} visits")
-    latest["threshold_outlook"] = threshold_outlook(prim["forecast"], st["level"], prim["last_observed"], L("門急診", 'outpatient + ED visits'), lvl_label, L("人次", 'visits'), 0, provisional=True)
+    latest["threshold_outlook"] = threshold_outlook(prim["raw"]["forecast"], st["level"], prim["raw"]["last_observed"], L("門急診", 'outpatient + ED visits'), lvl_label, L("人次", 'visits'), 0, provisional=True)
     latest["narrative"] = build_narrative(nat, latest, calib)
+    drop_raw(latest)
     if EN:   # the Chinese build runs first; relabel what it published
         bt = relabel_backtest(json.loads((REPO / "docs/covid/data/backtest.json").read_text(encoding="utf-8")), IND, CONFIG_LABELS, SEG_LABELS, lambda _: THR_NOTE)
     else:

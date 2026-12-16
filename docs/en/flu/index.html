@@ -68,9 +68,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const ch = (f1.median - last) / last * 100; const arrow = ch > 1 ? '↑' : (ch < -1 ? '↓' : '→');
     const verified = f1.observed != null;
     kpi.insertAdjacentHTML('beforeend', `<div class="kpi"><div class="label">${ind.short} · ${f1.yw}</div>
-      <div class="value">${fmt(f1.median, d)}<small>${ind.unit}</small>${f1.cny ? '<span class="badge cny">LNY week</span>' : ''}${verified ? '<span class="badge verified">Verified</span>' : ''}${ind.threshold != null && f1.median >= ind.threshold ? `<span class="badge alert">≥ ${ind.threshold_label}</span>` : ''}</div>
+      <div class="value">${fmt(f1.median, d)}<small>${ind.unit}</small>${f1.cny ? '<span class="badge cny">LNY week</span>' : ''}${verified ? '<span class="badge verified">Verified</span>' : ''}${f1.above_threshold ? `<span class="badge alert">≥ ${ind.threshold_label}</span>` : ''}</div>
       <div class="sub">80% interval ${fmt(f1.q10, d)} – ${fmt(f1.q90, d)}</div>
-      <div class="delta"><span class="arrow">${arrow}</span> vs origin week ${fmt(last, d)}${ind.threshold != null && last >= ind.threshold ? ' (already above threshold)' : ''}: ${ch >= 0 ? '+' : ''}${ch.toFixed(1)}%${verified ? `, actual ${fmt(f1.observed, d)}` : ''}</div></div>`);
+      <div class="delta"><span class="arrow">${arrow}</span> vs origin week ${fmt(last, d)}${ind.above_threshold ? ' (already above threshold)' : ''}: ${ch >= 0 ? '+' : ''}${ch.toFixed(1)}%${verified ? `, actual ${fmt(f1.observed, d)}` : ''}</div></div>`);
   });
 
 

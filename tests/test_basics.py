@@ -54,6 +54,14 @@ assert to["event"] == "exceed" and to["above_now"] is False and to["first_week"]
 assert abs(to["p"] - max(to["by_h"])) < 1e-9 and to["p_indep"] >= to["p"]
 to2 = threshold_outlook(fc, 11.0, 12.0, "RODS%", "11%")
 assert to2["event"] == "drop" and abs(to2["p"] - (1 - min(to2["by_h"]))) < 1e-9 and to2["first_week"] == "202641"
+# threshold comparisons use unrounded values: a median of 10.98 is displayed as 11.0 but has not reached 11
+from forecast_teller.threshold_probs import flag_threshold, raw_forecast  # noqa: E402
+_rows = __import__("pandas").DataFrame([{"target_yw": "202652", "median": 10.98, **{f"q{k}": 10.98 + (k - 50) / 10 for k in range(10, 100, 10)}}])
+_ind = {"threshold": 11.0, "forecast": [{"median": 11.0}], "raw": raw_forecast(_rows, 10.96)}
+flag_threshold(_ind)
+assert _ind["above_threshold"] is False and _ind["forecast"][0]["above_threshold"] is False
+_to = threshold_outlook(_ind["raw"]["forecast"], 11.0, _ind["raw"]["last_observed"], "RODS%", "11%")
+assert _to["first_week"] is None and _to["above_now"] is False and 0.45 < _to["p"] < 0.5
 # sudden-drop check on the newest week: kept when the week has a holiday / closure, paused otherwise
 from forecast_teller.panel import drop_check  # noqa: E402
 import pandas as pd  # noqa: E402
