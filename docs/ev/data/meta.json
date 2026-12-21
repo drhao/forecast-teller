@@ -1,38 +1,36 @@
 {
- "generated_at": "2026-12-04T16:27+08:00",
+ "generated_at": "2026-12-21T15:47+08:00",
  "coverage": {
   "nhi": {
    "raw_first": "201601",
-   "raw_last": "202647",
+   "raw_last": "202650",
    "first_complete": "201601",
-   "last_complete": "202647",
+   "last_complete": "202650",
    "drop_check": null
   },
   "rods": {
    "raw_first": "200701",
-   "raw_last": "202647",
+   "raw_last": "202650",
    "first_complete": "200701",
-   "last_complete": "202647"
+   "last_complete": "202650"
   },
   "opendata": [
    {
     "dataset": "hi-outpatient-emergency-visit-enteroviral-infection",
     "url": "https://od.cdc.gov.tw/eic/NHI_EnteroviralInfection.csv",
-    "last_modified": "2026-12-01 06:17 (UTC+8)",
+    "last_modified": "2026-12-21 06:17 (UTC+8)",
     "stale": false,
-    "rows": 192980,
-    "period": "Year + week: 2016-W01 .. 2026-W47"
+    "rows": 193992
    },
    {
     "dataset": "rods-enteroviral-infection",
     "url": "https://od.cdc.gov.tw/eic/RODS_EnteroviralInfection.csv",
-    "last_modified": "2026-12-01 06:17 (UTC+8)",
+    "last_modified": "2026-12-21 06:13 (UTC+8)",
     "stale": false,
-    "rows": 62332,
-    "period": "Year + week: 2007-W01 .. 2026-W47"
+    "rows": 62516
    }
   ],
-  "n_weeks": 1040,
+  "n_weeks": 1043,
   "age_groups_nhi": [
    "0~2",
    "13~15",
@@ -41,8 +39,7 @@
    "25~64",
    "3~6",
    "65+",
-   "7~12",
-   "Unknown"
+   "7~12"
   ],
   "age_groups_rods": [
    "0",
@@ -214,11 +211,11 @@
  "model": {
   "name": "TimesFM 3.0",
   "checkpoint": "google/timesfm-3.0-pytorch",
-  "license": "timesfm-non-commercial-license-v1.0 (non-commercial, non-production use)"
+  "license": "timesfm-non-commercial-license-v1.0: non-commercial, non-production use"
  },
  "best_config": "tfm_mv_out_rods",
  "best_label": "Three-variable joint (outpatient + ED, outpatient, RODS) + school calendar + holidays",
- "rule": "An epidemic period starts in any week when outpatient + ED visits reach the epidemic threshold, and ends after 2 consecutive weeks below the threshold (non-epidemic from the 2nd week). Taiwan CDC sets the threshold each year; this project records it from each year's press releases in data/thresholds.csv.",
+ "rule": "an epidemic period starts in any week when outpatient + ED visits reach the epidemic threshold, and ends after 2 consecutive weeks below the threshold (non-epidemic from the 2nd week). Taiwan CDC sets the threshold each year; this project records it from each year’s press releases in data/thresholds.csv.",
  "thresholds_by_year": {
   "2016": 11000.0,
   "2017": 11000.0,
