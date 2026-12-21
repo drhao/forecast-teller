@@ -203,7 +203,7 @@ forecast-teller/
 
 - **網站架構（2026-10-19 改版，以疾病分類）**：`docs/index.html` 總覽（四張疾病卡片，讀各自的 `latest.json`）；`docs/flu/`、`docs/covid/`、`docs/ev/` 各有預測 `index.html`、回測 `backtest.html`、報告 `report.html`、方法 `method.html`；`docs/dengue/` 有每日預警 `index.html`、驗證報告 `report.html`（原 04–08 節）、方法 `method.html`（原 01–03 節）。導覽列唯一來源 `docs/assets/nav.js`；產生的頁面用 `src/forecast_teller/site_common.py`。舊網址 `/backtest.html`、`/report.html` 不再存在（使用者決定不留轉址頁）。
 - **英文版（2026-12-16，`docs/en/`）**：產生程式裡面向讀者的文字都寫成 `L("中文", "English")`（`src/forecast_teller/i18n.py`），`FT_LANG=en` 時輸出到 `docs/en/<疾病>/`；先跑中文、再跑英文。英文 `backtest.json` 是把已發布的中文版換標籤，登革熱英文頁讀中文版的 `docs/dengue/data.json` 與 `latest.json`，兩個語言的數字因此同源。`nav.js`、`charts.js` 依 `<html lang>` 切換文字。手寫頁（總覽、各疾病 `index.html`、`backtest.html`）中英各一份，改版面或文字時兩份都要改。登革熱每日流程不需英文步驟；重跑回測或改報告文字後執行 `FT_LANG=en python dengue_ewarn/scripts/build_site.py --figures`。
-- 英文版與展示用分支 `dph2027-demo-en` 無關，該分支不要動。2026-12-10 起 GitHub Pages 的來源設為 `dph2027-demo-en:/docs`，這段期間 push `main` 不會更新線上網站；改回 `main` 由使用者決定。
+- 2026-12-10 起 GitHub Pages 的來源設為 `dph2027-demo-en:/docs`（英文、無登革熱的展示版），push `main` 本身不會更新線上網站；改回 `main` 由使用者決定。2026-12-21 起以 `scripts/sync_demo.sh --push` 把 `main` 英文版三種疾病的 `data/*.json`、`report.html`、`method.html` 同步到 demo 分支（路徑 `../../assets`→`../assets`，`?v=` 沿用 demo 的），三支 `weekly_update.sh --push` 最後會自動呼叫。demo 自己的總覽、預測頁、回測頁、assets 與版面不動；要改這些要另外跟使用者確認。
 - `docs/flu/index.html`：趨勢判讀（`build_narrative` 自動生成）、KPI（含 4 週內超過閾值機率）、門急診合計總覽圖、四張扇形圖、分位數表。
 - `docs/flu/backtest.html`：目標切換、分段、可排序排行榜、依 horizon 的 WIS / 方向命中 / 涵蓋 / 閾值命中、1–4 週前預測 vs 實際、各年、縣市與年齡層。
 - `docs/flu/report.html`：一頁式解讀與評估報告；`docs/flu/method.html`：預測目標、資料、模型設定、閾值、讀法、限制。
@@ -269,6 +269,7 @@ forecast-teller/
 | 2026-12-04 | 新冠也改用 tcdc-opendata 下載開放資料（健保門診、RODS）；重症改由開放資料 `aagstable-weekly-19sc` 彙整（與 NIDSS 逐週相同）。主指標 NIDSS 門急診（含健保急診）開放資料沒有，仍抓 NIDSS 網站；急診新冠% 的分母與 RESP_LAB 仍取自流感面板 |
 | 2026-12-04 | 新冠的「急診新冠%」（分母為內部 RODS_RS.csv 的急診總人次）改為開放資料的「健保門診新冠就診率」（每千門診人次，`covid_out_rate`）；RODS 完整週改以健保門診的完整週判定。新冠只剩 RESP_LAB（敘事用，可缺）取自流感面板，任一 clone 可跑。新指標以 `run_backtest.py --suite rate --target covid_out_rate` 回測（起點 202401–202643，149 個）：全期最佳 TimesFM + 假日（WIS 為 naive 的 0.66），每週流程用的 + 春節 + 假日為 0.66、ETS 0.96；80% 涵蓋率 0.89。forecast_log 保留舊列 |
 | 2026-12-16 | 在 `main` 另做英文版（`docs/en/`，四種疾病、與中文版同結構），不動 `dph2027-demo-en` 分支；架構見 §5.4 |
+| 2026-12-21 | demo 分支改為每週同步 `main` 英文版的預測資料與報告／方法頁（`scripts/sync_demo.sh`），版面不動 |
 | 2026-12-16 | 完整週判定兩處修正：(1) 流感內部檔以檔案日期（`panel.extraction_dates`）判斷，擷取時尚未結束的週一律不算完整（12-11 週五擷取的檔案，LARS 202649 只有 68% 卻通過 0.6 比值檢查，被當成整週寫進網頁）；(2) 新冠重症尾端改為「已結束的最後一週 − 3 週」，不再做比值檢查（下降波被誤判為不完整，序列卡在 202635；`severe_history.csv` 顯示發病 3 週後幾乎不再變動）。兩者都只影響敘事，不影響預測值 |
 | 2026-12-04 | 腸病毒改用 tcdc-opendata skill（https://github.com/drhao/tcdc-openchan）的下載腳本接開放資料；腳本以未修改副本放在 `tools/tcdc-opendata/`（附授權條款與版本），skill 更新時一併同步 |
 | 2026-10-27 | 健保等來源的最新週若驟降：有假日或已知停班停課 → 保留；沒有已知原因 → 暫停使用並查原因（資料傳輸等），不以「等滿幾天」處理；颱風停班停課日記於 `data/closures.csv` 並計入假日天數共變數 |

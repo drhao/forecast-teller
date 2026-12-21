@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # 每週更新：抓 RESP_LAB → 建面板 → 即時預測（最佳設定）→ 記錄預測 → 評估歷次預測 → 重建 GitHub Pages 類流感頁（docs/flu/ 與英文版 docs/en/flu/）。
+# --push 後也會把英文版同步到 DPH 2027 demo 分支（scripts/sync_demo.sh）。
 # 用法：scripts/weekly_update.sh            只重建
 #       scripts/weekly_update.sh --push     重建後 git commit + push（只 add 明確路徑）
 # 前提：使用者已把更新後的內部 CSV 放進 data/（NHI、RODS、NIDDS、LARS）；RESP_LAB.csv 由本腳本從 NIDSS 網站抓。
@@ -22,5 +23,6 @@ if [[ "${1:-}" == "--push" ]]; then
 
 Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>" || echo "nothing to commit"
   git push
+  scripts/sync_demo.sh --push || echo "demo 同步失敗，請手動跑 scripts/sync_demo.sh --push"
 fi
 echo "done. preview: python3 -m http.server 8765 --directory docs  →  http://localhost:8765/flu/"
