@@ -1,31 +1,31 @@
 {
- "generated_at": "2026-12-16T18:35+08:00",
+ "generated_at": "2026-12-21T15:37+08:00",
  "coverage": {
   "nhi": {
    "raw_first": "202127",
-   "raw_last": "202649",
+   "raw_last": "202650",
    "first_complete": "202127",
-   "last_complete": "202649"
+   "last_complete": "202650"
   },
   "rods": {
    "raw_first": "202220",
-   "raw_last": "202649",
+   "raw_last": "202650",
    "first_complete": "202235",
-   "last_complete": "202649",
+   "last_complete": "202650",
    "gate": "nhi"
   },
   "nidss": {
    "raw_first": "202127",
-   "raw_last": "202649",
+   "raw_last": "202650",
    "first_complete": "202128",
-   "last_complete": "202649",
+   "last_complete": "202650",
    "gate": "nhi"
   },
   "severe": {
    "raw_first": "202434",
    "raw_last": "202650",
    "first_complete": "202435",
-   "last_complete": "202646",
+   "last_complete": "202647",
    "lag_weeks": 3
   },
   "resp": {
@@ -38,21 +38,21 @@
    {
     "dataset": "hi-visit-covid-19",
     "url": "https://od.cdc.gov.tw/eic/NHI_COVID-19.csv",
-    "last_modified": "2026-12-15 06:17 (UTC+8)",
+    "last_modified": "2026-12-21 06:17 (UTC+8)",
     "stale": false,
-    "rows": 96120
+    "rows": 96457
    },
    {
     "dataset": "rods-covid-19",
     "url": "https://od.cdc.gov.tw/eic/RODS_COVID-19.csv",
-    "last_modified": "2026-12-15 06:12 (UTC+8)",
+    "last_modified": "2026-12-21 06:13 (UTC+8)",
     "stale": false,
-    "rows": 14585
+    "rows": 14603
    },
    {
     "dataset": "aagstable-weekly-19sc",
     "url": "https://od.cdc.gov.tw/eic/Weekly_Age_County_Gender_19SC.csv",
-    "last_modified": "2026-12-16 07:09 (UTC+8)",
+    "last_modified": "2026-12-19 07:16 (UTC+8)",
     "stale": false,
     "rows": 2833
    }
@@ -158,7 +158,7 @@
  },
  "backtest_window": {
   "start": "202127",
-  "end": "202649",
+  "end": "202650",
   "origin_start": "202401",
   "origins": 141
  },

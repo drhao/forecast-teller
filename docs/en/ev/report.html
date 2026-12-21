@@ -9,7 +9,7 @@
 <header class="masthead" data-disease="ev" data-page="report"></header>
 <script src="../../assets/nav.js?v=nav3"></script>
 <main class="report">
-<div class="hero-kicker">EVALUATION REPORT · 2026-12-16</div>
+<div class="hero-kicker">EVALUATION REPORT · 2026-12-21</div>
 <h1 class="report-title">Zero-shot forecasting of enterovirus outpatient + ED visits in Taiwan with TimesFM 3.0: <em>backtest interpretation and evaluation</em></h1>
 <p class="lead">Data window 2016w01–2025w53 (522 weeks), with 2016–2017 as warm-up context and 415 weekly origins from 2018w01, forecasting 1–4 weeks ahead. The main basis for decisions is the weighted interval score (WIS) in the post-COVID period (2023–2025). The target series is national enterovirus outpatient + ED visits, with RODS ED enterovirus visits standing in for the ED component.</p>
 
@@ -26,8 +26,8 @@
 
 <section><h2>2. Data used and epidemic thresholds</h2>
 <table class="tbl compact"><thead><tr><th>Source</th><th>Content</th><th>Granularity</th><th>Complete-week range</th></tr></thead><tbody>
-<tr><td>NHI outpatient and inpatient visit statistics – enterovirus (open data <a href="https://data.cdc.gov.tw/dataset/hi-outpatient-emergency-visit-enteroviral-infection"><code>hi-outpatient-emergency-visit-enteroviral-infection</code></a>; file updated 2026-12-15 06:16)</td><td>Enterovirus NHI visits and total NHI visits; outpatient and inpatient (“outpatient” excludes ED)</td><td>Week × 9 age groups × 22 counties/cities</td><td class="num">201601–202649</td></tr>
-<tr><td>ED infectious disease surveillance – enterovirus (RODS) (open data <a href="https://data.cdc.gov.tw/dataset/rods-enteroviral-infection"><code>rods-enteroviral-infection</code></a>; file updated 2026-12-15 06:12)</td><td>ED enterovirus visits (no denominator)</td><td>Week × 5 age groups × 22 counties/cities</td><td class="num">200701–202649</td></tr>
+<tr><td>NHI outpatient and inpatient visit statistics – enterovirus (open data <a href="https://data.cdc.gov.tw/dataset/hi-outpatient-emergency-visit-enteroviral-infection"><code>hi-outpatient-emergency-visit-enteroviral-infection</code></a>; file updated 2026-12-21 06:17)</td><td>Enterovirus NHI visits and total NHI visits; outpatient and inpatient (“outpatient” excludes ED)</td><td>Week × 9 age groups × 22 counties/cities</td><td class="num">201601–202650</td></tr>
+<tr><td>ED infectious disease surveillance – enterovirus (RODS) (open data <a href="https://data.cdc.gov.tw/dataset/rods-enteroviral-infection"><code>rods-enteroviral-infection</code></a>; file updated 2026-12-21 06:13)</td><td>ED enterovirus visits (no denominator)</td><td>Week × 5 age groups × 22 counties/cities</td><td class="num">200701–202650</td></tr>
 <tr><td>Calendar</td><td>School summer break / winter break / start of term (approximate rules), weekday holiday days, LNY (tw_holiday.csv)</td><td>Week</td><td class="num">2016–2027</td></tr>
 </tbody></table>
 <div class="two-col">
@@ -73,10 +73,10 @@
 <li>TimesFM 3.0 weights are licensed for non-commercial, non-production use.</li>
 </ul></section>
 
-<section><h2>6. Latest forecast summary (origin 202649, week of 2026-12-06)</h2>
-<p>Outpatient + ED, 4-week medians: 5,427, 4,900, 4,573, 4,377 visits; week-1 80% interval 4,924–6,045. The 2026 epidemic threshold is 12,000 visits; currently not in an epidemic period. See the <a href="index.html">weekly forecast</a> for full details.</p></section>
+<section><h2>6. Latest forecast summary (origin 202650, week of 2026-12-13)</h2>
+<p>Outpatient + ED, 4-week medians: 6,149, 5,919, 5,975, 5,963 visits; week-1 80% interval 5,379–7,174. The 2026 epidemic threshold is 12,000 visits; currently not in an epidemic period. See the <a href="index.html">weekly forecast</a> for full details.</p></section>
 
-<footer class="report-footer">Data: Taiwan CDC Open Data Portal (NHI outpatient enterovirus, RODS ED enterovirus). Model: google/timesfm-3.0-pytorch (non-commercial license). Generated 2026-12-16T18:34+08:00. Charts follow the Epidemic Data Visualization Guide v1.1.</footer>
+<footer class="report-footer">Data: Taiwan CDC Open Data Portal (NHI outpatient enterovirus, RODS ED enterovirus). Model: google/timesfm-3.0-pytorch (non-commercial license). Generated 2026-12-21T15:34+08:00. Charts follow the Epidemic Data Visualization Guide v1.1.</footer>
 </main>
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
