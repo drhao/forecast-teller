@@ -383,7 +383,10 @@ def build_narrative(nat: pd.DataFrame, latest: dict) -> dict:
     stage = (L("上升期", 'rising') if t_rising >= 2 and t_wow >= 5 else (L("下降期", 'declining') if t_falling >= 2 and t_wow <= -5 else L("高原期", 'on a plateau') if lvl in (L("高", 'high'), L("偏高", 'elevated')) else L("平穩期", 'stable') if lvl == L("中等", 'moderate') else L("低度活動", 'quiet')))
     outlook = headline_outlook(sh, fc)
     trend_txt = (L(f"門診類流感就診率較前一週 {t_wow:+.0f}%（{hol_note}）", f"ILI outpatient visit rate {t_wow:+.0f}% from the previous week ({hol_note})") if hol_note else L(f"門診人次較前一週 {wow:+.0f}%", f"outpatient visits {wow:+.0f}% from the previous week"))
-    headline = (L(f"疫情處於{stage}、活動度{lvl}：{trend_txt}，RODS 急診類流感% {s_rods.iloc[-1]:.1f}%", f"Activity is {stage} at {'an' if lvl == 'elevated' else 'a'} {lvl} level: {trend_txt}, RODS ED ILI% at {s_rods.iloc[-1]:.1f}%")
+    # 「低度活動」只在活動度為低時出現，不再重複寫「活動度低」
+    state = (L("處於低度活動", 'is quiet') if stage == L("低度活動", 'quiet')
+             else L(f"處於{stage}、活動度{lvl}", f"is {stage} at {'an' if lvl == 'elevated' else 'a'} {lvl} level"))
+    headline = (L(f"疫情{state}：{trend_txt}，RODS 急診類流感% {s_rods.iloc[-1]:.1f}%", f"Activity {state}: {trend_txt}, RODS ED ILI% at {s_rods.iloc[-1]:.1f}%")
                 + (L("（連續 %d 週高於流行閾值）", ' (at or above the epidemic threshold for %d week(s) in a row)') % above if above else L("（低於流行閾值）", ' (below the epidemic threshold)')) + L(f"；{outlook}，下週續升機率{pct_txt(p_up1)}。", f". {outlook}; probability of a further rise next week {pct_txt(p_up1)}."))
     return {"headline": headline, "current": cur, "outlook": fut, "caveats": cav, "origin_yw": origin, "origin_date": o_date}
 
