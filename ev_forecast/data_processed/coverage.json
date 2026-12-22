@@ -16,7 +16,7 @@
     {
       "dataset": "hi-outpatient-emergency-visit-enteroviral-infection",
       "url": "https://od.cdc.gov.tw/eic/NHI_EnteroviralInfection.csv",
-      "last_modified": "2026-12-21 06:17 (UTC+8)",
+      "last_modified": "2026-12-22 06:17 (UTC+8)",
       "stale": false,
       "rows": 193992,
       "period": "年 + 週: 2016-W01 .. 2026-W50"
@@ -24,7 +24,7 @@
     {
       "dataset": "rods-enteroviral-infection",
       "url": "https://od.cdc.gov.tw/eic/RODS_EnteroviralInfection.csv",
-      "last_modified": "2026-12-21 06:13 (UTC+8)",
+      "last_modified": "2026-12-22 06:12 (UTC+8)",
       "stale": false,
       "rows": 62516,
       "period": "年 + 週: 2007-W01 .. 2026-W50"
