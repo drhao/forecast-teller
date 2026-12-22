@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T15:47+08:00",
+ "generated_at": "2026-12-22T17:47+08:00",
  "coverage": {
   "nhi": {
    "raw_first": "201601",
@@ -18,14 +18,14 @@
    {
     "dataset": "hi-outpatient-emergency-visit-enteroviral-infection",
     "url": "https://od.cdc.gov.tw/eic/NHI_EnteroviralInfection.csv",
-    "last_modified": "2026-12-21 06:17 (UTC+8)",
+    "last_modified": "2026-12-22 06:17 (UTC+8)",
     "stale": false,
     "rows": 193992
    },
    {
     "dataset": "rods-enteroviral-infection",
     "url": "https://od.cdc.gov.tw/eic/RODS_EnteroviralInfection.csv",
-    "last_modified": "2026-12-21 06:13 (UTC+8)",
+    "last_modified": "2026-12-22 06:12 (UTC+8)",
     "stale": false,
     "rows": 62516
    }
